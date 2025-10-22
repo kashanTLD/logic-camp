@@ -16,13 +16,17 @@ export const getCustomers = async (req: AuthRequest, res: Response): Promise<voi
     
     const search = req.query.search as string;
     const status = req.query.status as string;
+    function escapeRegex(text:string) {
+ return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+ }
 
     const filter: any = {};
     if (search) {
+      const cleaned_param = escapeRegex(search)
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { company_name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { name: { $regex: cleaned_param, $options: 'i' } },
+        { company_name: { $regex: cleaned_param, $options: 'i' } },
+        { email: { $regex: cleaned_param, $options: 'i' } }
       ];
     }
     if (status) filter.status = status;
@@ -176,7 +180,7 @@ export const deleteCustomer = async (req: AuthRequest, res: Response): Promise<v
     // Check if customer has active projects
     const activeProjects = await Project.find({ 
       customer_id: customer._id,
-      status: { $in: ['planning', 'in_progress'] }
+      status: { $in: ['todo', 'in_progress'] }
     });
 
     if (activeProjects.length > 0) {

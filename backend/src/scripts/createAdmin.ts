@@ -34,8 +34,8 @@ const createAdminUser = async (): Promise<void> => {
 
     // Admin user data (with custom overrides)
     const adminData: AdminUserData = {
-      email: customEmail || 'admin@logiccamp.com',
-      password: customPassword || 'Admin@123',
+      email: customEmail || 'admin@gmail.com',
+      password: customPassword || 'adminadmin',
       name: customName || 'System Administrator',
       role: 'admin',
       department: customDepartment || 'IT',

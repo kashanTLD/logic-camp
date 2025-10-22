@@ -1,5 +1,4 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { ITaskStatus } from './TaskStatus';
 
 interface ITaskComment{
 sender_id: string,
@@ -15,7 +14,7 @@ export interface ITask extends Document {
   comments?: ITaskComment[];
   est_time?: number;
   act_time?: number;
-  status: ITaskStatus;
+  status: 'todo' | 'in_progress' | 'review' | 'completed' | 'cancelled';
   completed_at?: Date;
   created_at: Date;
   updated_at: Date;
@@ -85,7 +84,13 @@ const TaskSchema: Schema = new Schema({
     }
   },
   status: {
-    type: Schema.Types.ObjectId,
+    type: String,
+    enum: {
+      values: ['todo', 'in_progress', 'review', 'completed', 'cancelled'],
+      message: 'Status must be one of: todo, in_progress, review, completed, cancelled'
+    },
+    default: 'todo',
+    required: [true, 'Status is required'],
     index: true
   },
   completed_at: {

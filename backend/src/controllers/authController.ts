@@ -42,15 +42,24 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
+    console.log('Login attempt:', { email: req.body.email, hasPassword: !!req.body.password });
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      console.log('Missing email or password');
+      res.status(400).json({ success: false, message: 'Email and password are required' });
+      return;
+    }
+
     const user = await User.findOne({ email, is_active: true }).select('+password');
+    console.log('User found:', !!user);
     if (!user) {
       res.status(401).json({ success: false, message: 'Invalid credentials' });
       return;
     }
 
     const isMatch = await comparePassword(password, user.password);
+    console.log('Password match:', isMatch);
     if (!isMatch) {
       res.status(401).json({ success: false, message: 'Invalid credentials' });
       return;
@@ -60,6 +69,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     const accessToken = generateAccessToken(userId, user.role);
     const refreshToken = generateRefreshToken(userId);
 
+    console.log('Login successful for user:', user.email);
     res.json({
       success: true,
       data: {
@@ -68,6 +78,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       }
     });
   } catch (error: any) {
+    console.error('Login error:', error);
     res.status(400).json({ success: false, message: error.message });
   }
 };

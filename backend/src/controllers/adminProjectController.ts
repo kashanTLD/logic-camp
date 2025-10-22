@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import Project from '../models/Project';
+import ProjectService from '../models/ProjectService';
+import ProjectServiceMapping from '../models/ProjectServiceMapping';
 import Customer from '../models/Customer';
 import User from '../models/User';
 import Task from '../models/Task';
@@ -21,6 +23,8 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
     const priority = req.query.priority as string;
     const managerId = req.query.manager_id as string;
 
+    // For now, let's use a simpler approach without status filtering
+    // until we can properly implement the aggregation
     const filter: any = {};
     if (search) {
       filter.$or = [
@@ -28,7 +32,6 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
         { description: { $regex: search, $options: 'i' } }
       ];
     }
-    if (status) filter.status = status;
     if (priority) filter.priority = priority;
     if (managerId) filter.manager_id = managerId;
 
@@ -40,12 +43,24 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
       .limit(limit)
       .sort({ created_at: -1 });
 
+    // Get services for each project from junction table
+    const projectsWithServices = await Promise.all(
+      projects.map(async (project) => {
+        const mappings = await (ProjectServiceMapping as any).findByProject(project._id);
+        const services = mappings.map((mapping: any) => mapping.service_id.service_name);
+        return {
+          ...project.toJSON(),
+          services
+        };
+      })
+    );
+
     const total = await Project.countDocuments(filter);
 
     res.json({
       success: true,
       data: {
-        projects,
+        projects: projectsWithServices,
         pagination: {
           page,
           limit,
@@ -65,13 +80,16 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
       .populate('customer_id')
       .populate('manager_id', 'name email role')
       .populate('support_id', 'name email role')
-      .populate('goals')
-      .populate('services');
+      .populate('goals');
 
     if (!project) {
       res.status(404).json({ success: false, message: 'Project not found' });
       return;
     }
+
+    // Get services from junction table
+    const mappings = await (ProjectServiceMapping as any).findByProject(project._id);
+    const services = mappings.map((mapping: any) => mapping.service_id.service_name);
 
     const tasks = await Task.find({ project_id: project._id })
       .populate('tech_employee_id', 'name email role');
@@ -88,7 +106,10 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
     res.json({
       success: true,
       data: {
-        project,
+        project: {
+          ...project.toJSON(),
+          services
+        },
         tasks,
         progress
       }
@@ -122,8 +143,6 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       support_id,
       name,
       description,
-      status,
-      services,
       total_amount,
       sale_price,
       monthly_recurring_amount,
@@ -132,7 +151,39 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       priority
     });
 
+    // Set status directly on project if provided
+    if (status) {
+      project.status = status;
+    }
+
     await project.save();
+
+    // Handle services - create new services if they don't exist and map to project
+    if (services && Array.isArray(services)) {
+      for (const serviceName of services) {
+        const trimmedName = serviceName.trim();
+        
+        // Check if service exists in ProjectService catalog
+        let service = await (ProjectService as any).findByName(trimmedName);
+        
+        // If service doesn't exist, create it in the catalog
+        if (!service) {
+          service = new ProjectService({
+            service_name: trimmedName,
+            service_description: `${trimmedName} service`, // Default description
+            is_active: true
+          });
+          await service.save();
+        }
+        
+        // Create mapping between project and service
+        const mapping = new ProjectServiceMapping({
+          project_id: project._id,
+          service_id: service._id
+        });
+        await mapping.save();
+      }
+    }
 
     await (ActivityLog as any).createLog(
       req.user._id,

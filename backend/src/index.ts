@@ -1,10 +1,28 @@
-import express from 'express';
+import 'dotenv/config';
+import express, { Request, Response, NextFunction } from 'express';
 import { connectDatabase } from './config/database';
 import routes from './routes';
 import { logger } from './utils/logger';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// CORS middleware - allow all origins for development
+app.use((req: Request, res: Response, next: NextFunction): void => {
+  // Set CORS headers
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  // Handle preflight OPTIONS request
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
+  
+  next();
+});
 
 // Middleware
 app.use(express.json());

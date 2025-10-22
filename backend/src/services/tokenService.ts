@@ -1,8 +1,15 @@
 import jwt, { JwtPayload } from 'jsonwebtoken';
 
 export const generateAccessToken = (userId: string, role: string): string => {
+  console.log('Environment variables check:', {
+    JWT_SECRET: !!process.env.JWT_SECRET,
+    JWT_REFRESH_SECRET: !!process.env.JWT_REFRESH_SECRET,
+    NODE_ENV: process.env.NODE_ENV
+  });
+  
   const secret = process.env.JWT_SECRET;
   if (!secret) {
+    console.error('JWT_SECRET is not defined. Available env vars:', Object.keys(process.env).filter(key => key.includes('JWT')));
     throw new Error('JWT_SECRET is not defined');
   }
   

@@ -11,6 +11,8 @@
     "db:setup:drop": "pnpm exec ts-node src/scripts/setupDatabase.ts --drop",
     "db:setup:no-seed": "pnpm exec ts-node src/scripts/setupDatabase.ts --no-seed",
     "admin:create": "pnpm exec ts-node src/scripts/createAdmin.ts",
+    "services:seed": "pnpm exec ts-node src/scripts/seedServices.ts",
+    "services:add": "pnpm exec ts-node src/scripts/addProjectServices.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
@@ -26,6 +28,7 @@
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "joi": "^18.0.1",

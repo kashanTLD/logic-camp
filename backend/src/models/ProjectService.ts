@@ -1,32 +1,34 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-// Project Service interface
+// Project Service interface (Central Services Catalog)
 export interface IProjectService extends Document {
-  project_id: mongoose.Types.ObjectId;
   service_name: string;
   service_description: string;
+  is_active: boolean;
   created_at: Date;
   updated_at: Date;
 }
 
-// Project Service schema
+// Project Service schema (Central Services Catalog)
 const ProjectServiceSchema: Schema = new Schema({
-  project_id: {
-    type: Schema.Types.ObjectId,
-    ref: 'Project',
-    required: [true, 'Project ID is required'],
-    index: true
-  },
   service_name: {
     type: String,
     required: [true, 'Service name is required'],
+    unique: true,
     trim: true,
-    maxlength: [100, 'Service name cannot exceed 100 characters']
+    maxlength: [100, 'Service name cannot exceed 100 characters'],
+    index: true
   },
   service_description: {
     type: String,
+    required: [true, 'Service description is required'],
     trim: true,
     maxlength: [500, 'Service description cannot exceed 500 characters']
+  },
+  is_active: {
+    type: Boolean,
+    default: true,
+    index: true
   }
 }, {
   timestamps: { 
@@ -36,39 +38,29 @@ const ProjectServiceSchema: Schema = new Schema({
   collection: 'project_services'
 });
 
-// Compound indexes
-ProjectServiceSchema.index({ project_id: 1, service_name: 1 }, { unique: true });
-ProjectServiceSchema.index({ service_name: 1 });
+// Indexes
+ProjectServiceSchema.index({ service_name: 1, is_active: 1 });
 
 // Static methods
-ProjectServiceSchema.statics.findByProject = function(projectId: string) {
-  return this.find({ project_id: projectId });
+ProjectServiceSchema.statics.findActive = function() {
+  return this.find({ is_active: true }).sort({ service_name: 1 });
 };
 
-ProjectServiceSchema.statics.findByService = function(serviceName: string) {
-  return this.find({ service_name: new RegExp(serviceName, 'i') });
+ProjectServiceSchema.statics.findByName = function(serviceName: string) {
+  return this.findOne({ 
+    service_name: new RegExp(`^${serviceName}$`, 'i'),
+    is_active: true 
+  });
 };
 
-ProjectServiceSchema.statics.getServiceUsageStats = function() {
-  return this.aggregate([
-    {
-      $group: {
-        _id: '$service_name',
-        usage_count: { $sum: 1 },
-        projects: { $addToSet: '$project_id' }
-      }
-    },
-    {
-      $project: {
-        service_name: '$_id',
-        usage_count: 1,
-        unique_projects: { $size: '$projects' }
-      }
-    },
-    {
-      $sort: { usage_count: -1 }
-    }
-  ]);
+ProjectServiceSchema.statics.searchServices = function(searchTerm: string) {
+  return this.find({
+    $or: [
+      { service_name: new RegExp(searchTerm, 'i') },
+      { service_description: new RegExp(searchTerm, 'i') }
+    ],
+    is_active: true
+  }).sort({ service_name: 1 });
 };
 
 export default mongoose.model<IProjectService>('ProjectService', ProjectServiceSchema);

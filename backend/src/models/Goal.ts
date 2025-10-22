@@ -1,6 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IFile } from './File';
-import { IGoalStatus } from './GoalStatus';
 
 // Goal interface
 export interface IGoal extends Document {
@@ -8,7 +7,7 @@ export interface IGoal extends Document {
   support_employee_id?: mongoose.Types.ObjectId;
   title: string;
   description?: string;
-  status: IGoalStatus;
+  status: 'todo' | 'in_progress' | 'review' | 'completed' | 'cancelled';
   files: IFile[];
   created_at: Date;
   updated_at: Date;
@@ -50,8 +49,14 @@ const GoalSchema: Schema = new Schema({
   files: [{
     type: Schema.Types.ObjectId,
   }],
-  status:{
-    type:Schema.Types.ObjectId,
+  status: {
+    type: String,
+    enum: {
+      values: ['todo', 'in_progress', 'review', 'completed', 'cancelled'],
+      message: 'Status must be one of: todo, in_progress, review, completed, cancelled'
+    },
+    default: 'todo',
+    required: [true, 'Status is required'],
     index: true
   }
 }, {

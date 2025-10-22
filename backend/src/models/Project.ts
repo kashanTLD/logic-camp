@@ -1,13 +1,11 @@
 import mongoose, { Schema, Document } from 'mongoose';
 import { IGoal } from './Goal';
-import { IProjectService } from './ProjectService';
-import { IProjectStatus } from './ProjectStatus';
 
-
-interface IProjectComment{
-sender_id: string,
-message:string
+interface IProjectComment {
+  sender_id: string,
+  message: string
 }
+
 // Project interface
 export interface IProject extends Document {
   customer_id: mongoose.Types.ObjectId;
@@ -15,8 +13,8 @@ export interface IProject extends Document {
   support: mongoose.Types.ObjectId;
   name: string;
   description?: string;
-  status: IProjectStatus;
-  services: IProjectService[];
+  status: 'planning' | 'todo' | 'in_progress' | 'review' | 'completed' | 'cancelled';
+  // Services managed through ProjectServiceMapping junction table
   goals?: IGoal[];
   total_amount?: number;
   sale_price?: number;
@@ -65,12 +63,17 @@ const ProjectSchema: Schema = new Schema({
     maxlength: [2000, 'Description cannot exceed 2000 characters']
   },
   status: {
-    type: Schema.Types.ObjectId,
+    type: String,
+    enum: {
+      values: ['planning', 'todo', 'in_progress', 'review', 'completed', 'cancelled'],
+      message: 'Status must be one of: planning, todo, in_progress, review, completed, cancelled'
+    },
+    default: 'planning',
+    required: [true, 'Status is required'],
     index: true
   },
-  services: [{
-    type: Schema.Types.ObjectId,
-  }],
+  // Services are managed through ProjectService junction table
+  // services: [{ type: Schema.Types.ObjectId, ref: 'Service' }],
   goals: [{
     type: Schema.Types.ObjectId,
     ref: 'Goal'
@@ -162,12 +165,12 @@ const ProjectSchema: Schema = new Schema({
 });
 
 // Compound indexes for performance optimization
-ProjectSchema.index({ customer_id: 1, status: 1 });
-ProjectSchema.index({ user_id: 1, status: 1 });
-ProjectSchema.index({ status: 1, priority: 1 });
-ProjectSchema.index({ status: 1, created_at: -1 });
-ProjectSchema.index({ end_date: 1, status: 1 });
-ProjectSchema.index({ monthly_recurring_date: 1, status: 1 });
+ProjectSchema.index({ customer_id: 1, created_at: -1 });
+ProjectSchema.index({ manager_id: 1, created_at: -1 });
+ProjectSchema.index({ support_id: 1, created_at: -1 });
+ProjectSchema.index({ priority: 1, created_at: -1 });
+ProjectSchema.index({ end_date: 1, priority: 1 });
+ProjectSchema.index({ monthly_recurring_date: 1, created_at: -1 });
 
 // Virtual for project duration
 ProjectSchema.virtual('duration').get(function(this: IProject) {
@@ -246,7 +249,7 @@ ProjectSchema.methods.getProjectTeam = async function() {
 // Static methods
 ProjectSchema.statics.findActiveProjects = function() {
   return this.find({ 
-    status: { $in: ['planning', 'in_progress'] }
+    status: { $in: ['planning', 'todo', 'in_progress'] }
   });
 };
 
@@ -261,7 +264,7 @@ ProjectSchema.statics.findByManager = function(managerId: string) {
 ProjectSchema.statics.findOverdueProjects = function() {
   return this.find({
     end_date: { $lt: new Date() },
-    status: { $in: ['planning', 'in_progress', 'on_hold'] }
+    status: { $in: ['planning', 'todo', 'in_progress'] }
   });
 };
 
@@ -283,7 +286,7 @@ ProjectSchema.statics.getRecurringRevenue = function() {
     {
       $match: {
         monthly_recurring_amount: { $gt: 0 },
-        status: { $in: ['in_progress', 'completed'] }
+        status: { $in: ['planning', 'in_progress', 'completed'] }
       }
     },
     {

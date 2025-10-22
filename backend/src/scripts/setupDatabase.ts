@@ -16,7 +16,7 @@ import mongoose from 'mongoose';
 import { connectDatabase, getDatabaseStats, disconnectDatabase } from '../config/database';
 import { 
   User, Customer, Lead, Project, ProjectService, Goal, Task, 
-  File, CustomerChargeDetails, Upsell, Message, MessageAttachment,
+  File, Upsell, Message, MessageAttachment,
   Notification, NotificationType, BusinessDirectory, ActivityLog
 } from '../models';
 
@@ -93,8 +93,10 @@ async function dropExistingCollections(): Promise<void> {
   
   for (const collectionName of collections) {
     try {
-      await mongoose.connection.db.dropCollection(collectionName);
-      console.log(`✅ Dropped collection: ${collectionName}`);
+      if (mongoose.connection.db) {
+        await mongoose.connection.db.dropCollection(collectionName);
+        console.log(`✅ Dropped collection: ${collectionName}`);
+      }
     } catch (error: any) {
       if (error.code === 26) {
         // Collection doesn't exist, which is fine
@@ -112,7 +114,7 @@ async function validateSchemas(): Promise<void> {
   
   const models = [
     User, Customer, Lead, Project, ProjectService, Goal, Task,
-    File, CustomerChargeDetails, Upsell, Message, MessageAttachment,
+    File, Upsell, Message, MessageAttachment,
     Notification, NotificationType, BusinessDirectory, ActivityLog
   ];
   
@@ -133,7 +135,7 @@ async function createAllIndexes(): Promise<void> {
   
   const models = [
     User, Customer, Lead, Project, ProjectService, Goal, Task,
-    File, CustomerChargeDetails, Upsell, Message, MessageAttachment,
+    File, Upsell, Message, MessageAttachment,
     Notification, NotificationType, BusinessDirectory, ActivityLog
   ];
   
@@ -154,7 +156,7 @@ async function seedSampleData(): Promise<void> {
   
   try {
     // Seed notification types first
-    await NotificationType.seedDefaultTypes();
+    await (NotificationType as any).seedDefaultTypes();
     console.log('✅ Notification types seeded');
     
     // Create sample admin user
@@ -255,17 +257,16 @@ async function seedSampleData(): Promise<void> {
     );
     console.log('✅ Sample lead created');
     
-    // Create sample project
+    // Create sample project (without status field)
     const sampleProject = await Project.findOneAndUpdate(
       { name: 'Sample Website Project' },
       {
         customer_id: sampleCustomer._id,
-        user_id: adminUser._id,
+        manager_id: adminUser._id,
+        support_id: adminUser._id,
         name: 'Sample Website Project',
         description: 'A sample project for testing the CRM system',
-        status: 'in_progress',
-        services: ['Web Development', 'UI/UX Design'],
-        goals: 'Create a modern, responsive website',
+        services: [],
         total_amount: 10000,
         sale_price: 8500,
         monthly_recurring_amount: 500,
@@ -276,6 +277,49 @@ async function seedSampleData(): Promise<void> {
       { upsert: true, new: true }
     );
     console.log('✅ Sample project created');
+    
+    // Update project status directly
+    sampleProject.status = 'in_progress';
+    await sampleProject.save();
+    console.log('✅ Sample project status updated');
+    
+    // Create default services in ProjectService catalog
+    const defaultServices = [
+      {
+        service_name: 'Web Development',
+        service_description: 'Custom website and web application development using modern technologies like React, Node.js, and MongoDB',
+        is_active: true
+      },
+      {
+        service_name: 'Mobile App Development',
+        service_description: 'Native and cross-platform mobile application development for iOS and Android platforms',
+        is_active: true
+      },
+      {
+        service_name: 'E-commerce Solutions',
+        service_description: 'Complete e-commerce platform development with payment integration, inventory management, and admin panels',
+        is_active: true
+      },
+      {
+        service_name: 'Digital Marketing',
+        service_description: 'SEO optimization, social media marketing, content creation, and online advertising campaigns',
+        is_active: true
+      },
+      {
+        service_name: 'UI/UX Design',
+        service_description: 'User interface and user experience design for web and mobile applications with modern design principles',
+        is_active: true
+      }
+    ];
+
+    for (const serviceData of defaultServices) {
+      await ProjectService.findOneAndUpdate(
+        { service_name: serviceData.service_name },
+        serviceData,
+        { upsert: true, new: true }
+      );
+    }
+    console.log('✅ Default services created in ProjectService catalog');
     
     // Create sample business directory entry
     await BusinessDirectory.findOneAndUpdate(

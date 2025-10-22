@@ -13,6 +13,11 @@ interface AuthRequest extends Request {
 
 export const getDashboardOverview = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    // Get active projects directly
+    const activeProjects = await Project.find({ 
+      status: { $in: ['planning', 'todo', 'in_progress'] } 
+    });
+
     const [
       totalUsers,
       totalCustomers,
@@ -23,7 +28,7 @@ export const getDashboardOverview = async (req: AuthRequest, res: Response): Pro
       activeUsers,
       activeCustomers,
       newLeads,
-      activeProjects,
+      activeProjectCount,
       completedTasks,
       recentActivity
     ] = await Promise.all([
@@ -36,7 +41,7 @@ export const getDashboardOverview = async (req: AuthRequest, res: Response): Pro
       User.countDocuments({ is_active: true }),
       Customer.countDocuments({ status: 'active' }),
       Lead.countDocuments({ status: 'new' }),
-      Project.countDocuments({ status: { $in: ['planning', 'in_progress'] } }),
+      activeProjects.length,
       Task.countDocuments({ completed_at: { $exists: true, $ne: null } }),
       (ActivityLog as any).getRecentActivity(10)
     ]);
@@ -48,7 +53,7 @@ export const getDashboardOverview = async (req: AuthRequest, res: Response): Pro
           users: { total: totalUsers, active: activeUsers },
           customers: { total: totalCustomers, active: activeCustomers },
           leads: { total: totalLeads, new: newLeads },
-          projects: { total: totalProjects, active: activeProjects },
+          projects: { total: totalProjects, active: activeProjectCount },
           tasks: { total: totalTasks, completed: completedTasks },
           goals: { total: totalGoals }
         },
