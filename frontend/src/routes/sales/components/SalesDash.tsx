@@ -1,170 +1,183 @@
-import React from "react";
-import Header from "../../../common/Header";
-import Sidebar, { type MenuItem } from "../../../common/SideBar";
-import {
-  Home,
-  Users,
-  Target,
-  MessageSquare,
-  TrendingUp,
-  Calendar,
-  Phone,
-  FileText,
-  DollarSign,
-} from "lucide-react";
+import React, { useState, useEffect } from "react";
+import SalesLayout from "../SalesLayout";
+import { LogIn, LogOut, Clock } from "lucide-react";
+
+// Mock data for calls today table
+const mockCallsData = [
+  {
+    id: 1,
+    customer_name: "John Smith",
+    details: "Follow up on web development project",
+    number: "+1 (555) 123-4567",
+    status: "Completed"
+  },
+  {
+    id: 2,
+    customer_name: "Sarah Johnson", 
+    details: "Initial consultation for mobile app",
+    number: "+1 (555) 234-5678",
+    status: "Scheduled"
+  },
+  {
+    id: 3,
+    customer_name: "Mike Davis",
+    details: "Proposal discussion for e-commerce site",
+    number: "+1 (555) 345-6789", 
+    status: "In Progress"
+  },
+  {
+    id: 4,
+    customer_name: "Emily Wilson",
+    details: "Contract negotiation meeting",
+    number: "+1 (555) 456-7890",
+    status: "Pending"
+  },
+  {
+    id: 5,
+    customer_name: "David Brown",
+    details: "Technical requirements gathering",
+    number: "+1 (555) 567-8901",
+    status: "Completed"
+  }
+];
 
 const SalesDash: React.FC = () => {
-  // Sales-specific menu items
-  const salesMenuItems: MenuItem[] = [
-    { label: "Dashboard", icon: <Home size={18} />, path: "/sales/dashboard" },
-    { 
-      label: "My Leads", 
-      icon: <Users size={18} />, 
-      path: "/sales/leads",
-      badge: "8" // Active leads
-    },
-    { 
-      label: "Prospects", 
-      icon: <Target size={18} />, 
-      path: "/sales/prospects",
-      badge: "15" // New prospects
-    },
-    { 
-      label: "Call Schedule", 
-      icon: <Calendar size={18} />, 
-      path: "/sales/schedule",
-      badge: "3" // Today's calls
-    },
-    { 
-      label: "Call Logs", 
-      icon: <Phone size={18} />, 
-      path: "/sales/calls"
-    },
-    { 
-      label: "Performance", 
-      icon: <TrendingUp size={18} />, 
-      path: "/sales/performance"
-    },
-    { 
-      label: "Commission", 
-      icon: <DollarSign size={18} />, 
-      path: "/sales/commission"
-    },
-    { 
-      label: "Messages", 
-      icon: <MessageSquare size={18} />, 
-      path: "/sales/messages",
-      badge: "5" // Unread messages
-    },
-    { 
-      label: "Reports", 
-      icon: <FileText size={18} />, 
-      path: "/sales/reports"
-    },
-  ];
+  const [isCheckedIn, setIsCheckedIn] = useState(false);
+  const [checkInTime, setCheckInTime] = useState<Date | null>(null);
+  const [workTime, setWorkTime] = useState("00:00:00");
 
-  // Handle logout
-  const handleLogout = () => {
-    console.log('Sales logout');
-    // Add logout logic here
+  // Update work timer every second when checked in
+  useEffect(() => {
+    let interval: number;
+    
+    if (isCheckedIn && checkInTime) {
+      interval = window.setInterval(() => {
+        const now = new Date();
+        const diff = now.getTime() - checkInTime.getTime();
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        setWorkTime(`${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`);
+      }, 1000);
+    }
+
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isCheckedIn, checkInTime]);
+
+  const handleCheckIn = () => {
+    const now = new Date();
+    setIsCheckedIn(true);
+    setCheckInTime(now);
+    console.log('Checked in at:', now.toLocaleTimeString());
   };
 
-  // Handle menu item clicks
-  const handleMenuClick = (path: string) => {
-    console.log('Navigate to:', path);
-    // Add navigation logic here
+  const handleCheckOut = () => {
+    if (checkInTime) {
+      console.log('Checked out. Total work time:', workTime);
+    }
+    setIsCheckedIn(false);
+    setCheckInTime(null);
+    setWorkTime("00:00:00");
   };
-
-  // Handle header actions
-  const handleSearch = (query: string) => {
-    console.log('Search query:', query);
-    // Add search logic here
-  };
-
-  const handleNotificationClick = () => {
-    console.log('Notifications clicked');
-    // Add notification logic here
-  };
-
-  const handleProfileClick = () => {
-    console.log('Profile clicked');
-    // Add profile logic here
-  };
-
-  // Add click handlers to menu items
-  const menuItemsWithHandlers = salesMenuItems.map(item => ({
-    ...item,
-    onClick: () => handleMenuClick(item.path)
-  }));
 
   return (
-    <div className="flex min-h-screen bg-linear-to-br from-black via-gray to-black text-white">
-      <Sidebar 
-        menuItems={menuItemsWithHandlers}
-        title="Logic Camp Sales"
-        onLogout={handleLogout}
-        userInfo={{
-          name: "Sales Agent",
-          role: "sales"
-        }}
-      />
-      <div className="flex-1 flex flex-col p-8" style={{ fontFamily: 'var(--font-Poppins)' }}>
-        {/* Header */}
-        <Header 
-          title="Sales Dashboard"
-          subtitle="Welcome back, Sales Agent"
-          userName="Sales Agent"
-          showSearch={true}
-          showNotifications={true}
-          notificationCount={5}
-          onSearch={handleSearch}
-          onNotificationClick={handleNotificationClick}
-          onProfileClick={handleProfileClick}
-        />
-
-        {/* Sales Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <div className="bg-black/50 border border-gray/40 rounded-xl p-4 text-center">
-            <p className="text-sm text-white/70 mb-1">My Leads</p>
-            <h2 className="text-xl font-semibold text-parrot">23</h2>
-          </div>
-          <div className="bg-black/50 border border-gray/40 rounded-xl p-4 text-center">
-            <p className="text-sm text-white/70 mb-1">Conversions</p>
-            <h2 className="text-xl font-semibold text-parrot">8</h2>
-          </div>
-          <div className="bg-black/50 border border-gray/40 rounded-xl p-4 text-center">
-            <p className="text-sm text-white/70 mb-1">This Month</p>
-            <h2 className="text-xl font-semibold text-parrot">$12,500</h2>
-          </div>
-          <div className="bg-black/50 border border-gray/40 rounded-xl p-4 text-center">
-            <p className="text-sm text-white/70 mb-1">Commission</p>
-            <h2 className="text-xl font-semibold text-parrot">$2,500</h2>
-          </div>
+    <SalesLayout 
+      title="Sales Agent Dashboard"
+      subtitle="Welcome back, Sales Agent"
+    >
+      {/* Check-in Section */}
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center gap-4">
+          {!isCheckedIn ? (
+            <button
+              onClick={handleCheckIn}
+              className="flex items-center gap-2 bg-cream/20 hover:bg-cream/30 text-cream border border-cream/40 px-6 py-3 rounded-lg transition-all duration-200"
+            >
+              <LogIn size={18} />
+              check-in
+            </button>
+          ) : (
+            <button
+              onClick={handleCheckOut}
+              className="flex items-center gap-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 px-6 py-3 rounded-lg transition-all duration-200"
+            >
+              <LogOut size={18} />
+              check-out
+            </button>
+          )}
+          
+          {isCheckedIn && (
+            <div className="flex items-center gap-2 bg-black/40 border border-cream/30 rounded-lg px-4 py-3">
+              <Clock size={16} className="text-cream" />
+              <span className="font-mono text-cream">{workTime}</span>
+            </div>
+          )}
         </div>
 
-        {/* Recent Activity */}
-        <div className="bg-black/40 border border-gray/40 rounded-2xl p-6 backdrop-blur-md">
-          <h3 className="text-lg font-medium text-white/90 mb-4">Recent Activity</h3>
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 p-3 bg-gray/20 rounded-lg">
-              <div className="w-2 h-2 bg-parrot rounded-full"></div>
-              <span className="text-white/80">Called John Doe - Interested in web development</span>
-              <span className="text-parrot text-sm ml-auto">2 hours ago</span>
-            </div>
-            <div className="flex items-center gap-3 p-3 bg-gray/20 rounded-lg">
-              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
-              <span className="text-white/80">Email sent to ABC Corp - Follow up scheduled</span>
-              <span className="text-parrot text-sm ml-auto">4 hours ago</span>
-            </div>
-            <div className="flex items-center gap-3 p-3 bg-gray/20 rounded-lg">
-              <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-              <span className="text-white/80">Lead converted - XYZ Company signed contract</span>
-              <span className="text-parrot text-sm ml-auto">1 day ago</span>
-            </div>
-          </div>
+        <div className="text-right">
+          <p className="text-cream/60 text-sm">notifications</p>
         </div>
       </div>
-    </div>
+
+      {/* Statistics Cards */}
+      <div className="grid grid-cols-3 gap-6 mb-8">
+        <div className="bg-black/40 border border-cream/30 rounded-2xl p-6 backdrop-blur-md">
+          <h3 className="text-cream text-2xl font-bold mb-1">121</h3>
+          <p className="text-cream/70 text-sm">total businesses</p>
+        </div>
+        <div className="bg-black/40 border border-blue-400/30 rounded-2xl p-6 backdrop-blur-md">
+          <h3 className="text-blue-400 text-2xl font-bold mb-1">102</h3>
+          <p className="text-cream/70 text-sm">interested leads</p>
+        </div>
+        <div className="bg-black/40 border border-purple-400/30 rounded-2xl p-6 backdrop-blur-md">
+          <h3 className="text-purple-400 text-2xl font-bold mb-1">54</h3>
+          <p className="text-cream/70 text-sm">total sales</p>
+        </div>
+      </div>
+
+      {/* Calls Today Table */}
+      <div className="bg-black/40 border border-gray/40 rounded-2xl p-6 backdrop-blur-md">
+        <h3 className="text-lg font-medium text-cream/90 mb-6">calls today</h3>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray/30">
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">customer_name</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">details</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">number</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mockCallsData.map((call) => (
+                <tr key={call.id} className="border-b border-gray/20 hover:bg-gray/10 transition-colors">
+                  <td className="py-4 text-cream/90">{call.customer_name}</td>
+                  <td className="py-4 text-cream/70">{call.details}</td>
+                  <td className="py-4 text-cream/70">{call.number}</td>
+                  <td className="py-4">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      call.status === 'Completed' 
+                        ? 'bg-cream/20 text-cream border border-cream/30'
+                        : call.status === 'In Progress'
+                        ? 'bg-blue-400/20 text-blue-400 border border-blue-400/30'
+                        : call.status === 'Scheduled'
+                        ? 'bg-purple-400/20 text-purple-400 border border-purple-400/30'
+                        : 'bg-orange-400/20 text-orange-400 border border-orange-400/30'
+                    }`}>
+                      {call.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </SalesLayout>
   );
 };
 

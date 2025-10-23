@@ -99,7 +99,7 @@ const AddTaskModal: React.FC<AddTaskModalProps> = ({ isOpen, onClose, onAddTask 
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" style={{ fontFamily: 'var(--font-Poppins)' }}>
-      <div className="bg-black/40 border border-gray/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto backdrop-blur-md">
+      <div className="bg-black/40 border border-gray/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto chat-scrollbar backdrop-blur-md">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray/40">
           <div className="flex items-center gap-3">

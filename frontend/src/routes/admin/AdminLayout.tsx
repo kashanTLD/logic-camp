@@ -1,6 +1,8 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import Header from "../../common/Header";
 import Sidebar, { type MenuItem } from "../../common/SideBar";
+import BusinessActions from "../../common/BusinessActions";
 import {
   Home,
   Users,
@@ -20,6 +22,9 @@ interface AdminLayoutProps {
   onNotificationClick?: () => void;
   onProfileClick?: () => void;
   notificationCount?: number;
+  onBusinessAdded?: (business: any) => void;
+  onBusinessUpdated?: (business: any) => void;
+  selectedBusiness?: any;
 }
 
 const AdminLayout: React.FC<AdminLayoutProps> = ({
@@ -29,8 +34,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({
   userName = "Admin",
   onNotificationClick,
   onProfileClick,
-  notificationCount = 0
+  notificationCount = 0,
+  onBusinessAdded,
+  onBusinessUpdated,
+  selectedBusiness
 }) => {
+  const location = useLocation();
+  const isBusinessDirectory = location.pathname === '/admin/directory';
   // Admin menu items - consistent across all admin screens
   const adminMenuItems: MenuItem[] = [
     { label: "Dashboard", icon: <Home size={18} />, path: "/admin/dashboard" },
@@ -92,6 +102,13 @@ const AdminLayout: React.FC<AdminLayoutProps> = ({
           name: userName,
           role: "administrator"
         }}
+        additionalContent={isBusinessDirectory ? (
+          <BusinessActions
+            onBusinessAdded={onBusinessAdded}
+            onBusinessUpdated={onBusinessUpdated}
+            selectedBusiness={selectedBusiness}
+          />
+        ) : undefined}
       />
       <div className="flex-1 flex flex-col" style={{ fontFamily: 'var(--font-Poppins)' }}>
         <Header 

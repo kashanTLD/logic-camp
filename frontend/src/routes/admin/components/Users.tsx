@@ -1,108 +1,19 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React from "react";
 import AdminLayout from "../AdminLayout";
-import { Search, Plus, Edit, Trash2 } from "lucide-react";
+import CommonUsers from "../../../common/Users";
 
-// Employee interface based on User model
-interface Employee {
-  _id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'manager' | 'tech' | 'sales' | 'support';
-  designation: string;
-  phone: string;
-  department: string;
-  is_active: boolean;
-  created_at: Date;
-  updated_at: Date;
-}
+const AdminUsers: React.FC = () => {
+  return (
+    <CommonUsers
+      Layout={AdminLayout}
+      basePath="/admin"
+      userName="Admin"
+      userRole="admin"
+    />
+  );
+};
 
-const Users: React.FC = () => {
-  const navigate = useNavigate();
-  
-  // State management
-  const [activeTab, setActiveTab] = useState<'add' | 'all'>('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [employees, setEmployees] = useState<Employee[]>([
-    {
-      _id: '1',
-      name: 'John Smith',
-      email: 'john.smith@logiccamp.com',
-      role: 'manager',
-      designation: 'Project Manager',
-      phone: '+92-321-1234567',
-      department: 'Operations',
-      is_active: true,
-      created_at: new Date('2024-01-15'),
-      updated_at: new Date('2024-10-20')
-    },
-    {
-      _id: '2',
-      name: 'Sarah Johnson',
-      email: 'sarah.johnson@logiccamp.com',
-      role: 'tech',
-      designation: 'Senior Developer',
-      phone: '+92-302-2345678',
-      department: 'Technology',
-      is_active: true,
-      created_at: new Date('2024-02-01'),
-      updated_at: new Date('2024-10-18')
-    },
-    {
-      _id: '3',
-      name: 'Mike Wilson',
-      email: 'mike.wilson@logiccamp.com',
-      role: 'sales',
-      designation: 'Sales Executive',
-      phone: '+92-345-3456789',
-      department: 'Sales',
-      is_active: true,
-      created_at: new Date('2024-03-10'),
-      updated_at: new Date('2024-10-15')
-    },
-    {
-      _id: '4',
-      name: 'Emily Davis',
-      email: 'emily.davis@logiccamp.com',
-      role: 'support',
-      designation: 'Customer Support',
-      phone: '+92-300-4567890',
-      department: 'Support',
-      is_active: true,
-      created_at: new Date('2024-04-05'),
-      updated_at: new Date('2024-10-12')
-    },
-    {
-      _id: '5',
-      name: 'David Brown',
-      email: 'david.brown@logiccamp.com',
-      role: 'tech',
-      designation: 'UI/UX Designer',
-      phone: '+92-333-5678901',
-      department: 'Design',
-      is_active: false,
-      created_at: new Date('2024-05-20'),
-      updated_at: new Date('2024-09-30')
-    },
-    {
-      _id: '6',
-      name: 'Lisa Anderson',
-      email: 'lisa.anderson@logiccamp.com',
-      role: 'admin',
-      designation: 'System Administrator',
-      phone: '+92-311-6789012',
-      department: 'IT',
-      is_active: true,
-      created_at: new Date('2024-06-15'),
-      updated_at: new Date('2024-10-22')
-    }
-  ]);
-
-  // Filter employees based on search
-  const filteredEmployees = employees.filter(emp =>
-    emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    emp.role.toLowerCase().includes(searchQuery.toLowerCase()) ||
+export default AdminUsers;
     emp.designation.toLowerCase().includes(searchQuery.toLowerCase()) ||
     emp.phone.includes(searchQuery)
   );
@@ -204,13 +115,13 @@ const Users: React.FC = () => {
         <div className="flex-1 bg-black/40 border border-gray/40 rounded-lg backdrop-blur-md overflow-hidden">
           {/* Table Header */}
           <div className="grid grid-cols-7 gap-6 p-4 border-b border-gray/30 bg-gray/20">
-            <div className="text-white/90 font-medium text-sm">Name</div>
-            <div className="text-white/90 font-medium text-sm">Email</div>
-            <div className="text-white/90 font-medium text-sm text-center">Role</div>
-            <div className="text-white/90 font-medium text-sm">Designation</div>
-            <div className="text-white/90 font-medium text-sm">Phone Number</div>
-            <div className="text-white/90 font-medium text-sm text-center">Status</div>
-            <div className="text-white/90 font-medium text-sm text-center">Actions</div>
+            <div className="text-cream/90 font-medium text-sm">Name</div>
+            <div className="text-cream/90 font-medium text-sm">Email</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Role</div>
+            <div className="text-cream/90 font-medium text-sm">Designation</div>
+            <div className="text-cream/90 font-medium text-sm">Phone Number</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Status</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Actions</div>
           </div>
 
           {/* Table Rows */}
@@ -220,8 +131,8 @@ const Users: React.FC = () => {
                 key={employee._id} 
                 className="grid grid-cols-7 gap-6 p-4 hover:bg-gray/10 transition-all duration-200 items-center"
               >
-                <div className="text-white/90 font-medium">{employee.name}</div>
-                <div className="text-white/70 break-all">{employee.email}</div>
+                <div className="text-cream/90 font-medium">{employee.name}</div>
+                <div className="text-cream/70 break-all">{employee.email}</div>
                 <div className="flex justify-center">
                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${getRoleBadgeColor(employee.role)}`}>
                     {employee.role.charAt(0).toUpperCase() + employee.role.slice(1)}
@@ -267,4 +178,4 @@ const Users: React.FC = () => {
   );
 };
 
-export default Users;
+export default AdminUsers;

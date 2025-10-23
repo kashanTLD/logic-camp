@@ -41,7 +41,7 @@ const ChatExample: React.FC = () => {
   return (
     <div className="h-screen bg-linear-to-br from-black via-gray to-black p-8">
       <div className="h-full max-w-7xl mx-auto">
-        <h1 className="text-2xl font-bold text-parrot mb-6">Chat Component Example</h1>
+        <h1 className="text-2xl font-bold text-cream mb-6">Chat Component Example</h1>
         
         <Chat
           contacts={contacts}

@@ -213,7 +213,7 @@ const Customers: React.FC<CustomersProps> = ({
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2 ${
               activeTab === 'add'
                 ? 'bg-parrot text-black'
-                : 'bg-black/40 text-white/70 border border-gray/40 hover:text-white hover:bg-gray/20'
+                : 'bg-black/40 text-cream/70 border border-gray/40 hover:text-cream hover:bg-gray/20'
             }`}
           >
             <Plus size={16} />
@@ -223,8 +223,8 @@ const Customers: React.FC<CustomersProps> = ({
             onClick={() => setActiveTab('all')}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
               activeTab === 'all'
-                ? 'bg-parrot text-white'
-                : 'bg-black/40 text-white/70 border border-gray/40 hover:text-white hover:bg-gray/20'
+                ? 'bg-parrot text-cream'
+                : 'bg-black/40 text-cream/70 border border-gray/40 hover:text-cream hover:bg-gray/20'
             }`}
           >
             All Customers
@@ -236,16 +236,16 @@ const Customers: React.FC<CustomersProps> = ({
       <div className="mb-4">
         <div className="flex gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
             <input
               type="text"
               placeholder="Search customers..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+              className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
             />
           </div>
-          <button className="bg-black/40 border border-gray/30 text-white/70 hover:text-white hover:bg-gray/20 px-6 py-3 rounded-lg font-medium transition-all duration-200">
+          <button className="bg-black/40 border border-gray/30 text-cream/70 hover:text-cream hover:bg-gray/20 px-6 py-3 rounded-lg font-medium transition-all duration-200">
             Filter
           </button>
         </div>
@@ -255,14 +255,14 @@ const Customers: React.FC<CustomersProps> = ({
       <div className="flex-1 bg-black/40 border border-gray/40 rounded-lg backdrop-blur-md overflow-hidden">
         {/* Table Header */}
         <div className={`grid gap-6 p-4 border-b border-gray/30 bg-gray/20 ${showActions ? 'grid-cols-7' : 'grid-cols-6'}`}>
-          <div className="text-white/90 font-medium text-sm">Customer Name</div>
-          <div className="text-white/90 font-medium text-sm">Company</div>
-          <div className="text-white/90 font-medium text-sm">Email</div>
-          <div className="text-white/90 font-medium text-sm">Phone</div>
-          <div className="text-white/90 font-medium text-sm text-center">Status</div>
-          <div className="text-white/90 font-medium text-sm">Notes</div>
+          <div className="text-cream/90 font-medium text-sm">Customer Name</div>
+          <div className="text-cream/90 font-medium text-sm">Company</div>
+          <div className="text-cream/90 font-medium text-sm">Email</div>
+          <div className="text-cream/90 font-medium text-sm">Phone</div>
+          <div className="text-cream/90 font-medium text-sm text-center">Status</div>
+          <div className="text-cream/90 font-medium text-sm">Notes</div>
           {showActions && (
-            <div className="text-white/90 font-medium text-sm text-center">Actions</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Actions</div>
           )}
         </div>
 
@@ -273,17 +273,17 @@ const Customers: React.FC<CustomersProps> = ({
               key={customer._id} 
               className={`grid gap-6 p-4 hover:bg-gray/10 transition-all duration-200 items-center ${showActions ? 'grid-cols-7' : 'grid-cols-6'}`}
             >
-              <div className="text-white/90 font-medium">{customer.name}</div>
-              <div className="text-white/70 flex items-center gap-2">
-                {customer.company_name && <Building size={14} className="text-white/50" />}
+              <div className="text-cream/90 font-medium">{customer.name}</div>
+              <div className="text-cream/70 flex items-center gap-2">
+                {customer.company_name && <Building size={14} className="text-cream/50" />}
                 {customer.company_name || '-'}
               </div>
-              <div className="text-white/70 flex items-center gap-2 break-all">
-                {customer.email && <Mail size={14} className="text-white/50" />}
+              <div className="text-cream/70 flex items-center gap-2 break-all">
+                {customer.email && <Mail size={14} className="text-cream/50" />}
                 {customer.email || '-'}
               </div>
-              <div className="text-white/70 flex items-center gap-2 font-mono text-sm">
-                {customer.phone_number && <Phone size={14} className="text-white/50" />}
+              <div className="text-cream/70 flex items-center gap-2 font-mono text-sm">
+                {customer.phone_number && <Phone size={14} className="text-cream/50" />}
                 {customer.phone_number || '-'}
               </div>
               <div className="flex justify-center">
@@ -291,7 +291,7 @@ const Customers: React.FC<CustomersProps> = ({
                   {customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}
                 </span>
               </div>
-              <div className="text-white/70 text-sm truncate" title={customer.notes}>
+              <div className="text-cream/70 text-sm truncate" title={customer.notes}>
                 {customer.notes || '-'}
               </div>
               {showActions && (
@@ -314,7 +314,7 @@ const Customers: React.FC<CustomersProps> = ({
               )}
             </div>
           )) : (
-            <div className="p-8 text-center text-white/60">
+            <div className="p-8 text-center text-cream/60">
               {searchQuery ? 'No customers found matching your search' : 'No customers found'}
             </div>
           )}

@@ -1,25 +1,17 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import AdminLayout from "../AdminLayout";
 import { Search, Plus, Edit, Trash2, ExternalLink, Phone, Mail, MapPin } from "lucide-react";
-import type { IBusinessDirectory } from "../../../models/BusinessDirectory";
+import AddBusinessModal from "../../../common/AddBusinessModal";
+import EditBusinessModal from "../../../common/EditBusinessModal";
+import type { Business } from "../../../types/business";
 
-// Extended interface for display purposes
-interface BusinessDisplayData extends Omit<IBusinessDirectory, '_id' | 'agent_id' | 'created_at' | 'updated_at'> {
-  _id: string;
-  agent_id?: string;
-  agent_name?: string;
-  created_at: Date;
-  updated_at: Date;
-}
 
 const BusinessDirectory: React.FC = () => {
-  const navigate = useNavigate();
   
   // State management
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'prospecting' | 'contacted' | 'interested' | 'not_interested'>('all');
-  const [businesses, setBusinesses] = useState<BusinessDisplayData[]>([
+  const [businesses, setBusinesses] = useState<Business[]>([
     {
       _id: '1',
       business_name: 'TechCorp Solutions',
@@ -145,18 +137,47 @@ const BusinessDirectory: React.FC = () => {
 
   // Handle actions
   const handleEdit = (businessId: string) => {
-    navigate(`/admin/directory/edit/${businessId}`);
+    const business = businesses.find(b => b._id === businessId);
+    if (business) {
+      setSelectedBusiness(business);
+      setIsEditModalOpen(true);
+    }
   };
 
   const handleDelete = (businessId: string) => {
     setBusinesses(prev => prev.filter(business => business._id !== businessId));
   };
 
+  // Modal states
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
+  const [sidebarSelectedBusiness, setSidebarSelectedBusiness] = useState<Business | null>(null);
+
   const handleAddBusiness = () => {
-    navigate('/admin/directory/add');
+    setIsAddModalOpen(true);
   };
 
-  const handleStatusChange = (businessId: string, newStatus: BusinessDisplayData['status']) => {
+  const handleBusinessAdded = (newBusiness: Business) => {
+    setBusinesses(prev => [newBusiness, ...prev]);
+  };
+
+  const handleBusinessUpdated = (updatedBusiness: Business) => {
+    setBusinesses(prev => prev.map(business => 
+      business._id === updatedBusiness._id ? updatedBusiness : business
+    ));
+    // Update sidebar selected business if it was the one being edited
+    if (sidebarSelectedBusiness?._id === updatedBusiness._id) {
+      setSidebarSelectedBusiness(updatedBusiness);
+    }
+  };
+
+  // Handle business selection for sidebar actions
+  const handleBusinessSelect = (business: Business) => {
+    setSidebarSelectedBusiness(business);
+  };
+
+  const handleStatusChange = (businessId: string, newStatus: Business['status']) => {
     setBusinesses(prev => prev.map(business => 
       business._id === businessId 
         ? { ...business, status: newStatus, updated_at: new Date() }
@@ -202,29 +223,32 @@ const BusinessDirectory: React.FC = () => {
       notificationCount={3}
       onNotificationClick={handleNotificationClick}
       onProfileClick={handleProfileClick}
+      onBusinessAdded={handleBusinessAdded}
+      onBusinessUpdated={handleBusinessUpdated}
+      selectedBusiness={sidebarSelectedBusiness}
     >
       <div className="h-full flex flex-col">
         {/* Stats Cards */}
         <div className="grid grid-cols-5 gap-4 mb-6">
           <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
             <h4 className="text-2xl font-semibold text-parrot mb-1">{stats.total}</h4>
-            <p className="text-white/70 text-sm">Total Businesses</p>
+            <p className="text-cream/70 text-sm">Total Businesses</p>
           </div>
           <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
             <h4 className="text-2xl font-semibold text-blue-300 mb-1">{stats.prospecting}</h4>
-            <p className="text-white/70 text-sm">Prospecting</p>
+            <p className="text-cream/70 text-sm">Prospecting</p>
           </div>
           <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
             <h4 className="text-2xl font-semibold text-yellow-300 mb-1">{stats.contacted}</h4>
-            <p className="text-white/70 text-sm">Contacted</p>
+            <p className="text-cream/70 text-sm">Contacted</p>
           </div>
           <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
             <h4 className="text-2xl font-semibold text-green-300 mb-1">{stats.interested}</h4>
-            <p className="text-white/70 text-sm">Interested</p>
+            <p className="text-cream/70 text-sm">Interested</p>
           </div>
           <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
             <h4 className="text-2xl font-semibold text-red-300 mb-1">{stats.not_interested}</h4>
-            <p className="text-white/70 text-sm">Not Interested</p>
+            <p className="text-cream/70 text-sm">Not Interested</p>
           </div>
         </div>
 
@@ -243,19 +267,19 @@ const BusinessDirectory: React.FC = () => {
         <div className="mb-4">
           <div className="flex gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="text"
                 placeholder="Search businesses, owners, email, industry..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="bg-black/40 border border-gray/30 text-white px-4 py-3 rounded-lg focus:ring-2 focus:ring-parrot focus:outline-none"
+              className="bg-black/40 border border-gray/30 text-cream px-4 py-3 rounded-lg focus:ring-2 focus:ring-parrot focus:outline-none"
             >
               <option value="all">All Status</option>
               <option value="prospecting">Prospecting</option>
@@ -270,14 +294,14 @@ const BusinessDirectory: React.FC = () => {
         <div className="flex-1 bg-black/40 border border-gray/40 rounded-lg backdrop-blur-md overflow-hidden">
           {/* Table Header */}
           <div className="grid grid-cols-8 gap-4 p-4 border-b border-gray/30 bg-gray/20">
-            <div className="text-white/90 font-medium text-sm">Business</div>
-            <div className="text-white/90 font-medium text-sm">Owner</div>
-            <div className="text-white/90 font-medium text-sm">Contact</div>
-            <div className="text-white/90 font-medium text-sm">Industry</div>
-            <div className="text-white/90 font-medium text-sm">Location</div>
-            <div className="text-white/90 font-medium text-sm">Status</div>
-            <div className="text-white/90 font-medium text-sm">Agent</div>
-            <div className="text-white/90 font-medium text-sm text-center">Actions</div>
+            <div className="text-cream/90 font-medium text-sm">Business</div>
+            <div className="text-cream/90 font-medium text-sm">Owner</div>
+            <div className="text-cream/90 font-medium text-sm">Contact</div>
+            <div className="text-cream/90 font-medium text-sm">Industry</div>
+            <div className="text-cream/90 font-medium text-sm">Location</div>
+            <div className="text-cream/90 font-medium text-sm">Status</div>
+            <div className="text-cream/90 font-medium text-sm">Agent</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Actions</div>
           </div>
 
           {/* Table Rows */}
@@ -285,11 +309,14 @@ const BusinessDirectory: React.FC = () => {
             {filteredBusinesses.length > 0 ? filteredBusinesses.map((business) => (
               <div 
                 key={business._id} 
-                className="grid grid-cols-8 gap-4 p-4 hover:bg-gray/10 transition-all duration-200 items-center"
+                className={`grid grid-cols-8 gap-4 p-4 hover:bg-gray/10 transition-all duration-200 items-center cursor-pointer ${
+                  sidebarSelectedBusiness?._id === business._id ? 'bg-parrot/10 border-l-4 border-parrot' : ''
+                }`}
+                onClick={() => handleBusinessSelect(business)}
               >
                 {/* Business Name & Website */}
                 <div>
-                  <div className="text-white/90 font-medium">{business.business_name}</div>
+                  <div className="text-cream/90 font-medium">{business.business_name}</div>
                   {business.website && (
                     <a 
                       href={business.website} 
@@ -304,10 +331,10 @@ const BusinessDirectory: React.FC = () => {
                 </div>
 
                 {/* Owner */}
-                <div className="text-white/70">{business.owner_name || 'N/A'}</div>
+                <div className="text-cream/70">{business.owner_name || 'N/A'}</div>
 
                 {/* Contact Info */}
-                <div className="text-white/70 text-sm">
+                <div className="text-cream/70 text-sm">
                   {business.email && (
                     <div className="flex items-center gap-1 mb-1">
                       <Mail size={12} />
@@ -323,10 +350,10 @@ const BusinessDirectory: React.FC = () => {
                 </div>
 
                 {/* Industry */}
-                <div className="text-white/70">{business.industry || 'N/A'}</div>
+                <div className="text-cream/70">{business.industry || 'N/A'}</div>
 
                 {/* Location */}
-                <div className="text-white/70 text-sm">
+                <div className="text-cream/70 text-sm">
                   {business.country && (
                     <div className="flex items-center gap-1">
                       <MapPin size={12} />
@@ -334,7 +361,7 @@ const BusinessDirectory: React.FC = () => {
                     </div>
                   )}
                   {business.postal_code && (
-                    <div className="text-white/50 text-xs mt-1">{business.postal_code}</div>
+                    <div className="text-cream/50 text-xs mt-1">{business.postal_code}</div>
                   )}
                 </div>
 
@@ -353,7 +380,7 @@ const BusinessDirectory: React.FC = () => {
                 </div>
 
                 {/* Agent */}
-                <div className="text-white/70 text-sm">{business.agent_name || 'Unassigned'}</div>
+                <div className="text-cream/70 text-sm">{business.agent_name || 'Unassigned'}</div>
 
                 {/* Actions */}
                 <div className="flex gap-2 justify-center">
@@ -374,7 +401,7 @@ const BusinessDirectory: React.FC = () => {
                 </div>
               </div>
             )) : (
-              <div className="p-8 text-center text-white/60">
+              <div className="p-8 text-center text-cream/60">
                 {searchQuery || statusFilter !== 'all' 
                   ? 'No businesses found matching your criteria' 
                   : 'No businesses in directory'
@@ -384,6 +411,20 @@ const BusinessDirectory: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Modals */}
+      <AddBusinessModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onBusinessAdded={handleBusinessAdded}
+      />
+
+      <EditBusinessModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        onBusinessUpdated={handleBusinessUpdated}
+        business={selectedBusiness}
+      />
     </AdminLayout>
   );
 };

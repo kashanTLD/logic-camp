@@ -223,7 +223,7 @@ const EditGoalModal: React.FC<EditGoalModalProps> = ({
         {/* Content */}
         <div className="flex-1 overflow-hidden flex">
           {/* Left Side - Goal Details */}
-          <div className="w-1/2 p-6 border-r border-gray/40 overflow-y-auto">
+          <div className="w-1/2 p-6 border-r border-gray/40 overflow-y-auto chat-scrollbar">
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Description */}
               <div>
@@ -294,7 +294,7 @@ const EditGoalModal: React.FC<EditGoalModalProps> = ({
           </div>
 
           {/* Right Side - Tasks */}
-          <div className="w-1/2 p-6 overflow-y-auto">
+          <div className="w-1/2 p-6 overflow-y-auto chat-scrollbar">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-white/90">All Tasks</h3>
               <button

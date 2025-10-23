@@ -26,6 +26,7 @@ interface SidebarProps {
     role: string;
     avatar?: string;
   };
+  additionalContent?: React.ReactNode;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ 
@@ -33,7 +34,8 @@ const Sidebar: React.FC<SidebarProps> = ({
   title = "Logic Camp", 
   onLogout,
   defaultOpen = true,
-  userInfo
+  userInfo,
+  additionalContent
 }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
@@ -41,13 +43,13 @@ const Sidebar: React.FC<SidebarProps> = ({
     <div
       className={`${
         isOpen ? "w-64" : "w-20"
-      } h-screen overflow-y-scroll bg-gray/80 border-r border-gray/20 backdrop-blur-md transition-all duration-300 flex flex-col sidebar-thin-border`}
+      } h-screen overflow-y-scroll bg-linear-to-b from-black/90 via-green/60 to-black/90 border-r border-green/20 backdrop-blur-md transition-all duration-300 flex flex-col sidebar-thin-border`}
       style={{ fontFamily: "var(--font-Poppins)" }}
     >
       {/* Header / Logo */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-gray/30">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-green/30">
         <h1
-          className={`text-parrot font-semibold text-lg transition-all ${
+          className={`text-pink font-semibold text-lg transition-all ${
             !isOpen && "hidden"
           }`}
         >
@@ -55,7 +57,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </h1>
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="text-white hover:text-parrot transition-all"
+          className="text-cream hover:text-green transition-all"
         >
           {isOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
@@ -63,16 +65,16 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* User Info */}
       {userInfo && isOpen && (
-        <div className="px-5 py-3 border-b border-gray/30">
+        <div className="px-5 py-3 border-b border-green/30">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-parrot/20 rounded-full flex items-center justify-center">
-              <span className="text-parrot font-semibold text-sm">
+            <div className="w-8 h-8 bg-green/20 rounded-full flex items-center justify-center">
+              <span className="text-green font-semibold text-sm">
                 {userInfo.name.charAt(0).toUpperCase()}
               </span>
             </div>
             <div>
-              <p className="text-white font-medium text-sm">{userInfo.name}</p>
-              <p className="text-white/60 text-xs capitalize">{userInfo.role}</p>
+              <p className="text-cream font-medium text-sm">{userInfo.name}</p>
+              <p className="text-cream/60 text-xs capitalize">{userInfo.role}</p>
             </div>
           </div>
         </div>
@@ -83,12 +85,12 @@ const Sidebar: React.FC<SidebarProps> = ({
         {menuItems.map((item, index) => (
           <Link  to={item.path}
             key={index}
-            className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-parrot/20 rounded-xl w-full text-left text-white/90 transition-all group"
+            className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-green/20 rounded-xl w-full text-left text-cream/90 transition-all group"
             title={!isOpen ? item.label : undefined}
             onClick={item.onClick}
           >
             <div className="flex items-center gap-3">
-              <span className="text-white/80 group-hover:text-parrot transition-colors">
+              <span className="text-cream/80 group-hover:text-green transition-colors">
                 {item.icon}
               </span>
               {isOpen && (
@@ -98,23 +100,22 @@ const Sidebar: React.FC<SidebarProps> = ({
             
             {/* Badge for notifications/counts */}
             {item.badge && isOpen && (
-              <span className="bg-parrot text-black text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">
+              <span className="bg-green text-cream text-xs font-semibold px-2 py-1 rounded-full min-w-[20px] text-center">
                 {item.badge}
               </span>
             )}
             
             {/* Small dot indicator when collapsed */}
             {item.badge && !isOpen && (
-              <span className="bg-parrot w-2 h-2 rounded-full"></span>
+              <span className="bg-green w-2 h-2 rounded-full"></span>
             )}
           </Link>
         ))}
       </nav>
-
       {/* Logout */}
       <div className="mt-auto px-5 mb-6">
         <button 
-          className="flex items-center gap-3 px-3 py-3 w-full text-left rounded-xl hover:bg-red-600/20 text-red-400 transition-all"
+          className="flex items-center gap-3 px-3 py-3 w-full text-left rounded-xl hover:bg-pink/20 text-pink transition-all"
           onClick={onLogout}
         >
           <LogOut size={18} />

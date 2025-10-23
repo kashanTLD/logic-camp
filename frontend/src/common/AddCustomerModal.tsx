@@ -15,13 +15,15 @@ interface CustomerFormData {
 interface AddCustomerModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (customerData: CustomerFormData) => void;
+  onSave?: (customerData: CustomerFormData) => void;
+  onCustomerAdded?: (customer: any) => void;
 }
 
 const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   isOpen,
   onClose,
-  onSave
+  onSave,
+  onCustomerAdded
 }) => {
   // Form state
   const [formData, setFormData] = useState<CustomerFormData>({
@@ -101,7 +103,12 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
         notes: formData.notes.trim()
       };
       
-      await onSave(cleanedData);
+      if (onSave) {
+        await onSave(cleanedData);
+      }
+      if (onCustomerAdded) {
+        onCustomerAdded(cleanedData);
+      }
       handleClose();
     } catch (error) {
       console.error('Error saving customer:', error);
@@ -138,7 +145,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
           </h2>
           <button
             onClick={handleClose}
-            className="text-white/50 hover:text-white transition-colors p-1"
+            className="text-cream/50 hover:text-cream transition-colors p-1"
             disabled={isSubmitting}
           >
             <X size={20} />
@@ -150,16 +157,16 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
           <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Customer Name */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Customer Name *
             </label>
             <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleInputChange('name', e.target.value)}
-                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
+                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
                   errors.name ? 'border-red-500' : 'border-gray/30'
                 }`}
                 placeholder="Enter customer name"
@@ -171,16 +178,16 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
           {/* Company Name */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Company Name
             </label>
             <div className="relative">
-              <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="text"
                 value={formData.company_name}
                 onChange={(e) => handleInputChange('company_name', e.target.value)}
-                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
+                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
                   errors.company_name ? 'border-red-500' : 'border-gray/30'
                 }`}
                 placeholder="Enter company name"
@@ -192,16 +199,16 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleInputChange('email', e.target.value)}
-                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
+                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
                   errors.email ? 'border-red-500' : 'border-gray/30'
                 }`}
                 placeholder="Enter email address"
@@ -213,16 +220,16 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
           {/* Phone Number */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Phone Number
             </label>
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="tel"
                 value={formData.phone_number}
                 onChange={(e) => handleInputChange('phone_number', e.target.value)}
-                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
+                className={`w-full bg-black/40 border rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all ${
                   errors.phone_number ? 'border-red-500' : 'border-gray/30'
                 }`}
                 placeholder="Enter phone number (e.g., +92-300-1234567)"
@@ -234,13 +241,13 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
           {/* Status */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Status
             </label>
             <select
               value={formData.status}
               onChange={(e) => handleInputChange('status', e.target.value as 'active' | 'inactive' | 'potential')}
-              className="w-full bg-black/40 border border-gray/30 rounded-lg px-4 py-3 text-white focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all"
+              className="w-full bg-black/40 border border-gray/30 rounded-lg px-4 py-3 text-cream focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all"
               disabled={isSubmitting}
             >
               <option value="potential">Potential</option>
@@ -251,21 +258,21 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-white/90 mb-2">
+            <label className="block text-sm font-medium text-cream/90 mb-2">
               Notes
             </label>
             <textarea
               value={formData.notes}
               onChange={(e) => handleInputChange('notes', e.target.value)}
               rows={3}
-              className={`w-full bg-black/40 border rounded-lg px-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all resize-none ${
+              className={`w-full bg-black/40 border rounded-lg px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot/50 focus:border-parrot/50 focus:outline-none transition-all resize-none ${
                 errors.notes ? 'border-red-500' : 'border-gray/30'
               }`}
               placeholder="Add any notes about this customer..."
               disabled={isSubmitting}
             />
             {errors.notes && <p className="text-red-400 text-sm mt-1">{errors.notes}</p>}
-            <p className="text-white/50 text-xs mt-1">{formData.notes.length}/1000 characters</p>
+            <p className="text-cream/50 text-xs mt-1">{formData.notes.length}/1000 characters</p>
           </div>
           </form>
         </div>
@@ -275,7 +282,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
           <button
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 text-white/70 hover:text-white transition-colors"
+            className="px-4 py-2 text-cream/70 hover:text-cream transition-colors"
             disabled={isSubmitting}
           >
             Cancel
@@ -284,7 +291,7 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
             type="submit"
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className="bg-parrot hover:bg-parrot/90 text-white/70 px-6 py-3 rounded-lg font-bold transition-all duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-w-[140px] shadow-lg"
+            className="bg-parrot hover:bg-parrot/90 text-cream/70 px-6 py-3 rounded-lg font-bold transition-all duration-200 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-w-[140px] shadow-lg"
           >
             <Save size={16} />
             {isSubmitting ? 'Saving...' : 'Save Customer'}

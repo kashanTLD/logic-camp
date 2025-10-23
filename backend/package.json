@@ -11,6 +11,10 @@
     "db:setup:drop": "pnpm exec ts-node src/scripts/setupDatabase.ts --drop",
     "db:setup:no-seed": "pnpm exec ts-node src/scripts/setupDatabase.ts --no-seed",
     "admin:create": "pnpm exec ts-node src/scripts/createAdmin.ts",
+    "tech:create": "pnpm exec ts-node src/scripts/createTech.ts",
+    "tech-employee:create": "pnpm exec ts-node src/scripts/createTechEmployee.ts",
+    "support:create": "pnpm exec ts-node src/scripts/createSupport.ts",
+    "sales:create": "pnpm exec ts-node src/scripts/createSales.ts",
     "services:seed": "pnpm exec ts-node src/scripts/seedServices.ts",
     "services:add": "pnpm exec ts-node src/scripts/addProjectServices.ts",
     "test": "echo \"Error: no test specified\" && exit 1"

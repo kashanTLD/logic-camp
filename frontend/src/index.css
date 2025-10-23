@@ -3,9 +3,10 @@
 
 
 @theme {
-  --color-black: #020202;
-  --color-gray: #4C4C4C;
-  --color-white: #ffffff;
+  --color-black: #142030;
+  --color-green: #203644;
+  --color-cream: #E9D8C8;
+  --color-pink: #8E315F;
   --font-Poppins: "Poppins";
 }
 
@@ -24,7 +25,7 @@
 }
 
 .sidebar-thin-border::-webkit-scrollbar-thumb:hover {
-  background: rgba(126, 126, 126, 0.5);
+  background: rgba(120, 120, 120, 0.5);
 }
 
 /* Custom scrollbar for chat areas */
@@ -49,7 +50,7 @@
 /* Firefox scrollbar styles */
 .chat-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(253, 253, 253, 0.938) rgba(0, 0, 0, 0.2);
+  scrollbar-color: rgba(59, 59, 96, 0.938) rgba(23, 23, 23, 0.378);
 }
 
 /* Smooth scrolling for all elements */

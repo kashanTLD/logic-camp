@@ -125,7 +125,7 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({ isOpen, onClose, onUpdate
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" style={{ fontFamily: 'var(--font-Poppins)' }}>
-      <div className="bg-black/40 border border-gray/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto backdrop-blur-md">
+      <div className="bg-black/40 border border-gray/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto chat-scrollbar backdrop-blur-md">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray/40">
           <div className="flex items-center gap-3">
@@ -197,7 +197,7 @@ const EditTaskModal: React.FC<EditTaskModalProps> = ({ isOpen, onClose, onUpdate
             <h4 className="text-white text-sm font-medium mb-4">Comments</h4>
             
             {/* Existing Comments */}
-            <div className="space-y-3 mb-4 max-h-40 overflow-y-auto">
+            <div className="space-y-3 mb-4 max-h-40 overflow-y-auto chat-scrollbar">
               {formData.comments.map((comment) => (
                 <div key={comment._id} className="bg-black/40 border border-gray/30 rounded-xl p-3">
                   <div className="flex items-center justify-between mb-2">

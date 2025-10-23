@@ -195,8 +195,8 @@ const ActivityLogs: React.FC = () => {
                 <Activity className="text-green-400" size={20} />
               </div>
               <div>
-                <p className="text-white/60 text-sm">Total Activities</p>
-                <p className="text-white font-semibold text-lg">{activityLogs.length}</p>
+                <p className="text-cream/60 text-sm">Total Activities</p>
+                <p className="text-cream font-semibold text-lg">{activityLogs.length}</p>
               </div>
             </div>
           </div>
@@ -207,8 +207,8 @@ const ActivityLogs: React.FC = () => {
                 <User className="text-blue-400" size={20} />
               </div>
               <div>
-                <p className="text-white/60 text-sm">Active Users</p>
-                <p className="text-white font-semibold text-lg">
+                <p className="text-cream/60 text-sm">Active Users</p>
+                <p className="text-cream font-semibold text-lg">
                   {new Set(activityLogs.map(log => log.changed_by._id)).size}
                 </p>
               </div>
@@ -221,8 +221,8 @@ const ActivityLogs: React.FC = () => {
                 <Database className="text-purple-400" size={20} />
               </div>
               <div>
-                <p className="text-white/60 text-sm">Entity Types</p>
-                <p className="text-white font-semibold text-lg">{entityTypes.length}</p>
+                <p className="text-cream/60 text-sm">Entity Types</p>
+                <p className="text-cream font-semibold text-lg">{entityTypes.length}</p>
               </div>
             </div>
           </div>
@@ -233,8 +233,8 @@ const ActivityLogs: React.FC = () => {
                 <Calendar className="text-yellow-400" size={20} />
               </div>
               <div>
-                <p className="text-white/60 text-sm">Today's Activities</p>
-                <p className="text-white font-semibold text-lg">
+                <p className="text-cream/60 text-sm">Today's Activities</p>
+                <p className="text-cream font-semibold text-lg">
                   {activityLogs.filter(log => 
                     new Date(log.created_at).toDateString() === new Date().toDateString()
                   ).length}
@@ -248,20 +248,20 @@ const ActivityLogs: React.FC = () => {
         <div className="mb-4">
           <div className="flex gap-4 flex-wrap">
             <div className="flex-1 min-w-[300px] relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" size={18} />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={18} />
               <input
                 type="text"
                 placeholder="Search activities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-white placeholder-white/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-lg pl-10 pr-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
               />
             </div>
             
             <select
               value={filterAction}
               onChange={(e) => setFilterAction(e.target.value)}
-              className="bg-black/40 border border-gray/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-parrot focus:outline-none"
+              className="bg-black/40 border border-gray/30 text-cream rounded-lg px-4 py-3 focus:ring-2 focus:ring-parrot focus:outline-none"
             >
               <option value="all">All Actions</option>
               <option value="create">Create</option>
@@ -273,7 +273,7 @@ const ActivityLogs: React.FC = () => {
             <select
               value={filterEntity}
               onChange={(e) => setFilterEntity(e.target.value)}
-              className="bg-black/40 border border-gray/30 text-white rounded-lg px-4 py-3 focus:ring-2 focus:ring-parrot focus:outline-none"
+              className="bg-black/40 border border-gray/30 text-cream rounded-lg px-4 py-3 focus:ring-2 focus:ring-parrot focus:outline-none"
             >
               <option value="all">All Entities</option>
               {entityTypes.map(type => (
@@ -287,13 +287,13 @@ const ActivityLogs: React.FC = () => {
         <div className="flex-1 bg-black/40 border border-gray/40 rounded-lg backdrop-blur-md overflow-hidden">
           {/* Table Header */}
           <div className="grid grid-cols-7 gap-6 p-4 border-b border-gray/30 bg-gray/20">
-            <div className="text-white/90 font-medium text-sm">User</div>
-            <div className="text-white/90 font-medium text-sm">Action</div>
-            <div className="text-white/90 font-medium text-sm">Entity Type</div>
-            <div className="text-white/90 font-medium text-sm">Entity ID</div>
-            <div className="text-white/90 font-medium text-sm">Role</div>
-            <div className="text-white/90 font-medium text-sm">Timestamp</div>
-            <div className="text-white/90 font-medium text-sm text-center">Details</div>
+            <div className="text-cream/90 font-medium text-sm">User</div>
+            <div className="text-cream/90 font-medium text-sm">Action</div>
+            <div className="text-cream/90 font-medium text-sm">Entity Type</div>
+            <div className="text-cream/90 font-medium text-sm">Entity ID</div>
+            <div className="text-cream/90 font-medium text-sm">Role</div>
+            <div className="text-cream/90 font-medium text-sm">Timestamp</div>
+            <div className="text-cream/90 font-medium text-sm text-center">Details</div>
           </div>
 
           {/* Table Rows */}
@@ -303,9 +303,9 @@ const ActivityLogs: React.FC = () => {
                 key={log._id} 
                 className="grid grid-cols-7 gap-6 p-4 hover:bg-gray/10 transition-all duration-200 items-center"
               >
-                <div className="text-white/90">
+                <div className="text-cream/90">
                   <div className="font-medium">{log.changed_by.name}</div>
-                  <div className="text-white/60 text-xs">{log.changed_by.email}</div>
+                  <div className="text-cream/60 text-xs">{log.changed_by.email}</div>
                 </div>
                 
                 <div className="flex justify-start">
@@ -314,9 +314,9 @@ const ActivityLogs: React.FC = () => {
                   </span>
                 </div>
                 
-                <div className="text-white/70">{formatEntityType(log.entity_type)}</div>
+                <div className="text-cream/70">{formatEntityType(log.entity_type)}</div>
                 
-                <div className="text-white/70 font-mono text-sm truncate" title={log.entity_id}>
+                <div className="text-cream/70 font-mono text-sm truncate" title={log.entity_id}>
                   {log.entity_id}
                 </div>
                 
@@ -326,7 +326,7 @@ const ActivityLogs: React.FC = () => {
                   </span>
                 </div>
                 
-                <div className="text-white/70 text-sm">{formatDate(log.created_at)}</div>
+                <div className="text-cream/70 text-sm">{formatDate(log.created_at)}</div>
                 
                 <div className="flex justify-center">
                   <button 
@@ -339,7 +339,7 @@ const ActivityLogs: React.FC = () => {
                 </div>
               </div>
             )) : (
-              <div className="p-8 text-center text-white/60">
+              <div className="p-8 text-center text-cream/60">
                 {searchQuery || filterAction !== 'all' || filterEntity !== 'all' 
                   ? 'No activity logs found matching your filters' 
                   : 'No activity logs found'}

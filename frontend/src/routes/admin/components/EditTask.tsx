@@ -283,7 +283,7 @@ const EditTask: React.FC = () => {
               <h4 className="text-white text-lg font-medium mb-4">Comments</h4>
               
               {/* Existing Comments */}
-              <div className="space-y-4 mb-6 max-h-60 overflow-y-auto">
+              <div className="space-y-4 mb-6 max-h-60 overflow-y-auto chat-scrollbar">
                 {formData.comments.map((comment, index) => (
                   <div key={index} className="bg-black/40 border border-gray/30 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
