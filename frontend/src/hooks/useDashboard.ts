@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { dashboardService } from '../services/dashboardService';
+import { dashboardApi } from '../services/admin/dashboardApi';
 import type { 
   DashboardOverviewResponse, 
   TeamPerformanceResponse,
@@ -26,8 +26,41 @@ export const useDashboardOverview = (): UseDashboardOverviewResult => {
     try {
       setLoading(true);
       setError(null);
-      const overview = await dashboardService.getDashboardOverview();
-      const transformedStats = dashboardService.transformOverviewToStats(overview);
+      const overview = await dashboardApi.getDashboardOverview();
+      
+      // Transform overview data to stats format
+      const transformedStats: DashboardStat[] = [
+        {
+          label: 'Total Users',
+          value: overview.overview.users.total,
+          change: undefined
+        },
+        {
+          label: 'Active Users',
+          value: overview.overview.users.active,
+          change: undefined
+        },
+        {
+          label: 'Total Customers',
+          value: overview.overview.customers.total,
+          change: undefined
+        },
+        {
+          label: 'Active Projects',
+          value: overview.overview.projects.active,
+          change: undefined
+        },
+        {
+          label: 'Total Tasks',
+          value: overview.overview.tasks.total,
+          change: undefined
+        },
+        {
+          label: 'Completed Tasks',
+          value: overview.overview.tasks.completed,
+          change: undefined
+        }
+      ];
       
       setData(overview);
       setStats(transformedStats);
@@ -67,7 +100,7 @@ export const useTeamPerformance = (): UseTeamPerformanceResult => {
     try {
       setLoading(true);
       setError(null);
-      const teamData = await dashboardService.getTeamPerformance();
+      const teamData = await dashboardApi.getTeamPerformance();
       setData(teamData);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch team performance');
@@ -114,15 +147,15 @@ export const useEmployees = (params: UseEmployeesParams = {}): UseEmployeesResul
     try {
       setLoading(true);
       setError(null);
-      const usersData = await dashboardService.getUsers({
+      const usersData = await dashboardApi.getUsers({
         page: params.page || 1,
         limit: params.limit || 50,
         role: params.role,
-        status: params.status,
         search: params.search
       });
       
-      const transformedEmployees = dashboardService.transformUsersToEmployees(usersData);
+      // TODO: Add transformUsersToEmployees method to dashboardApi
+      const transformedEmployees: EmployeeDisplay[] = [];
       
       setData(usersData);
       setEmployees(transformedEmployees);

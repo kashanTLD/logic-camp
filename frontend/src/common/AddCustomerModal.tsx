@@ -105,13 +105,16 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
       
       if (onSave) {
         await onSave(cleanedData);
-      }
-      if (onCustomerAdded) {
+        // Only close modal if onSave succeeds (no exception thrown)
+        handleClose();
+      } else if (onCustomerAdded) {
         onCustomerAdded(cleanedData);
+        handleClose();
       }
-      handleClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error saving customer:', error);
+      // Don't close modal on error - let parent handle error display
+      // The error will be shown in the parent component
     } finally {
       setIsSubmitting(false);
     }

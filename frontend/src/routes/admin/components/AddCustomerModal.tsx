@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Modal from './Modal';
 import LoadingSpinner from './LoadingSpinner';
-import { customerApi } from '../../../services/customerApi';
+import { customerApi } from '../../../services/admin/customerApi';
 import type { CustomerPayload, Customer } from '../../../types/customer';
 
 interface AddCustomerModalProps {

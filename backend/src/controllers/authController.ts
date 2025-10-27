@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import User from '../models/User';
 import { hashPassword, comparePassword } from '../utils/passwordUtils';
-import { generateAccessToken, generateRefreshToken } from '../services/tokenService';
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../services/tokenService';
+import { JwtPayload } from 'jsonwebtoken';
 
 interface AuthRequest extends Request {
   user?: any;
@@ -88,4 +89,43 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
     success: true,
     data: { user: req.user.toJSON() }
   });
+};
+
+export const refreshToken = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      res.status(400).json({ success: false, message: 'Refresh token is required' });
+      return;
+    }
+
+    // Verify the refresh token
+    const decoded = verifyRefreshToken(refreshToken);
+    
+    // Type guard to ensure decoded is a JwtPayload with userId
+    if (typeof decoded === 'string' || !decoded.userId) {
+      res.status(401).json({ success: false, message: 'Invalid refresh token format' });
+      return;
+    }
+
+    // Find the user
+    const user = await User.findById((decoded as JwtPayload & { userId: string }).userId);
+    
+    if (!user || !user.is_active) {
+      res.status(401).json({ success: false, message: 'Invalid refresh token' });
+      return;
+    }
+
+    // Generate new access token
+    const newAccessToken = generateAccessToken(user._id?.toString() || '', user.role);
+
+    res.json({
+      success: true,
+      data: { accessToken: newAccessToken }
+    });
+  } catch (error: any) {
+    console.error('Token refresh error:', error);
+    res.status(401).json({ success: false, message: 'Invalid refresh token' });
+  }
 };

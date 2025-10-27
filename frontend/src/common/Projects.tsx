@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import type { ProjectDisplay } from "../types/project";
-import { projectApi } from "../services/projectApi";
+import { projectApi } from "../services/admin/projectApi";
 import LoadingSpinner from "./LoadingSpinner";
 import TableSkeleton from "./TableSkeleton";
 

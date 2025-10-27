@@ -1,12 +1,20 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import AdminLayout from "../AdminLayout";
 import { Search, ChevronDown, RefreshCw } from "lucide-react";
-import { useDashboardData } from "../../../hooks/useDashboard";
+import { userApi } from "../../../services/admin/userApi";
+import { projectApi } from "../../../services/admin/projectApi";
 import { useInterval } from "../../../hooks/useInterval";
 import StatCardSkeleton from "./StatCardSkeleton";
 import TableSkeleton from "./TableSkeleton";
 import ErrorMessage from "./ErrorMessage";
 import LoadingSpinner from "./LoadingSpinner";
+import type { User } from "../../../types/user";
+
+interface DashboardStats {
+  label: string;
+  value: string | number;
+  change?: number;
+}
 
 const AdminDash: React.FC = () => {
   // Search and filter states
@@ -15,20 +23,17 @@ const AdminDash: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Fetch dashboard data with real-time filtering
-  const { overview, employees } = useDashboardData({
-    search: searchQuery || undefined,
-    role: roleFilter !== "all" ? roleFilter : undefined,
-    status: statusFilter !== "all" ? statusFilter : undefined,
-    limit: 100 // Get more employees for better filtering
-  });
-
-  // Get real employee data from API
-  const employeeList = employees.employees || [];
+  // Data states
+  const [stats, setStats] = useState<DashboardStats[]>([]);
+  const [employees, setEmployees] = useState<User[]>([]);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [employeesLoading, setEmployeesLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [employeesError, setEmployeesError] = useState<string | null>(null);
 
   // Filter employees based on search and filters (client-side for better UX)
   const filteredEmployees = useMemo(() => {
-    return employeeList.filter((emp) => {
+    return employees.filter((emp) => {
       const matchesSearch = !searchQuery || 
         emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -42,29 +47,91 @@ const AdminDash: React.FC = () => {
       
       return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [employeeList, searchQuery, roleFilter, statusFilter]);
+  }, [employees, searchQuery, roleFilter, statusFilter]);
 
   // Get unique roles for filter dropdown
   const uniqueRoles = useMemo(() => {
-    return [...new Set(employeeList.map(emp => emp.role))];
-  }, [employeeList]);
+    return [...new Set(employees.map(emp => emp.role))];
+  }, [employees]);
+
+  // Fetch dashboard statistics
+  const fetchStats = async () => {
+    try {
+      setStatsLoading(true);
+      setStatsError(null);
+      
+      const [usersResponse, projectStatsResponse] = await Promise.all([
+        userApi.getUsers({ limit: 1000 }), // Get all users to calculate stats
+        projectApi.getProjectStats()
+      ]);
+
+      if (usersResponse.success && projectStatsResponse.success) {
+        const users = usersResponse.data?.users || [];
+        const projectStats = projectStatsResponse.data;
+
+        // Calculate user stats from users list
+        const totalUsers = users.length;
+        const activeUsers = users.filter(user => user.is_active).length;
+
+        const dashboardStats: DashboardStats[] = [
+          { label: 'Total Users', value: totalUsers },
+          { label: 'Active Users', value: activeUsers },
+          { label: 'Total Projects', value: projectStats?.stats?.total_projects || 0 },
+          { label: 'Active Projects', value: projectStats?.stats?.active_projects || 0 },
+          { label: 'Completed Projects', value: projectStats?.stats?.completed_projects || 0 },
+          { label: 'Monthly Revenue', value: `$${projectStats?.recurring_revenue?.total_mrr || 0}` }
+        ];
+
+        setStats(dashboardStats);
+      } else {
+        setStatsError('Failed to fetch dashboard statistics');
+      }
+    } catch (error: any) {
+      setStatsError(error.message || 'Failed to fetch dashboard statistics');
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  // Fetch employees
+  const fetchEmployees = async () => {
+    try {
+      setEmployeesLoading(true);
+      setEmployeesError(null);
+      
+      const response = await userApi.getUsers({ limit: 100 });
+      
+      if (response.success && response.data) {
+        setEmployees(response.data.users);
+      } else {
+        setEmployeesError(response.message || 'Failed to fetch employees');
+      }
+    } catch (error: any) {
+      setEmployeesError(error.message || 'Failed to fetch employees');
+    } finally {
+      setEmployeesLoading(false);
+    }
+  };
 
   // Handle refresh action
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([
-        overview.refetch(),
-        employees.refetch()
-      ]);
+      await Promise.all([fetchStats(), fetchEmployees()]);
     } finally {
       setIsRefreshing(false);
     }
   };
 
+  // Initial data fetch
+  useEffect(() => {
+    fetchStats();
+    fetchEmployees();
+  }, []);
+
   // Auto-refresh every 30 seconds
   useInterval(() => {
-    if (!overview.loading && !employees.loading && !isRefreshing) {
+    if (!statsLoading && !employeesLoading && !isRefreshing) {
       handleRefresh();
     }
   }, 30000);
@@ -92,22 +159,22 @@ const AdminDash: React.FC = () => {
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
-        {overview.loading ? (
+        {statsLoading ? (
           // Loading skeletons
           Array.from({ length: 6 }).map((_, index) => (
             <StatCardSkeleton key={index} />
           ))
-        ) : overview.error ? (
+        ) : statsError ? (
           // Error state
           <div className="col-span-full">
             <ErrorMessage 
-              message={overview.error} 
-              onRetry={overview.refetch}
+              message={statsError} 
+              onRetry={fetchStats}
             />
           </div>
         ) : (
           // Actual data
-          overview.stats.map((stat, index) => (
+          stats.map((stat, index) => (
             <div
               key={index}
               className="bg-black/50 border border-gray/40 rounded-xl p-4 text-center hover:border-parrot/60 hover:scale-105 transition-transform duration-300 shadow-md"
@@ -129,13 +196,13 @@ const AdminDash: React.FC = () => {
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-medium text-white/90">
             employees ({filteredEmployees.length})
-            {employees.loading && (
+            {employeesLoading && (
               <LoadingSpinner size="sm" className="inline-block ml-2" />
             )}
           </h3>
           <button
             onClick={handleRefresh}
-            disabled={isRefreshing || employees.loading}
+            disabled={isRefreshing || employeesLoading}
             className="flex items-center gap-2 px-3 py-2 bg-parrot/20 hover:bg-parrot/30 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-parrot text-sm transition-colors"
           >
             <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
@@ -188,12 +255,12 @@ const AdminDash: React.FC = () => {
             <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 pointer-events-none" size={18} />
           </div>
         </div>
-        {employees.loading ? (
+        {employeesLoading ? (
           <TableSkeleton rows={5} columns={8} />
-        ) : employees.error ? (
+        ) : employeesError ? (
           <ErrorMessage 
-            message={employees.error} 
-            onRetry={employees.refetch}
+            message={employeesError} 
+            onRetry={fetchEmployees}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -206,7 +273,7 @@ const AdminDash: React.FC = () => {
                   <th className="pb-3">Department</th>
                   <th className="pb-3">Designation</th>
                   <th className="pb-3">Phone Number</th>
-                  <th className="pb-3">Last Activity</th>
+                  <th className="pb-3">Last Updated</th>
                   <th className="pb-3">Status</th>
                 </tr>
               </thead>
@@ -226,7 +293,7 @@ const AdminDash: React.FC = () => {
                     <td className="py-3 text-white/80">{emp.department || '-'}</td>
                     <td className="py-3">{emp.designation || '-'}</td>
                     <td className="py-3 text-white/80">{emp.phone_number || '-'}</td>
-                    <td className="py-3 text-parrot font-medium">{emp.last_activity || '-'}</td>
+                    <td className="py-3 text-parrot font-medium">{new Date(emp.updated_at).toLocaleDateString() || '-'}</td>
                     <td className="py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                         emp.is_active ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'

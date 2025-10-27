@@ -1,117 +1,109 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import type { ReactNode } from 'react';
-import type { User, AuthTokens } from '../utils/auth';
-import { tokenStorage, userStorage, authUtils } from '../utils/auth';
-import { authService } from '../services/authService';
-import type { LoginCredentials } from '../services/authService';
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { authService } from '../services/auth/authService';
+import type { LoginCredentials } from '../services/auth/authService';
 
-interface AuthState {
+interface User {
+  _id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'sales' | 'support' | 'tech' | 'manager';
+  phone_number?: string;
+  department?: string;
+  designation?: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  error: string | null;
-}
-
-type AuthAction =
-  | { type: 'LOGIN_START' }
-  | { type: 'LOGIN_SUCCESS'; payload: { user: User; tokens: AuthTokens } }
-  | { type: 'LOGIN_FAILURE'; payload: string }
-  | { type: 'LOGOUT' }
-  | { type: 'SET_USER'; payload: User }
-  | { type: 'CLEAR_ERROR' }
-  | { type: 'SET_LOADING'; payload: boolean };
-
-interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   logout: () => void;
-  clearError: () => void;
+  hasRole: (role: string) => boolean;
 }
-
-const initialState: AuthState = {
-  user: null,
-  isAuthenticated: false,
-  isLoading: false,
-  error: null,
-};
-
-const authReducer = (state: AuthState, action: AuthAction): AuthState => {
-  switch (action.type) {
-    case 'LOGIN_START':
-      return {
-        ...state,
-        isLoading: true,
-        error: null,
-      };
-    case 'LOGIN_SUCCESS':
-      return {
-        ...state,
-        user: action.payload.user,
-        isAuthenticated: true,
-        isLoading: false,
-        error: null,
-      };
-    case 'LOGIN_FAILURE':
-      return {
-        ...state,
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-        error: action.payload,
-      };
-    case 'LOGOUT':
-      return {
-        ...state,
-        user: null,
-        isAuthenticated: false,
-        error: null,
-      };
-    case 'SET_USER':
-      return {
-        ...state,
-        user: action.payload,
-        isAuthenticated: true,
-      };
-    case 'CLEAR_ERROR':
-      return {
-        ...state,
-        error: null,
-      };
-    case 'SET_LOADING':
-      return {
-        ...state,
-        isLoading: action.payload,
-      };
-    default:
-      return state;
-  }
-};
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
-  const [state, dispatch] = useReducer(authReducer, initialState);
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Initialize auth state on app load
   useEffect(() => {
-    const initializeAuth = () => {
-      if (authUtils.isAuthenticated()) {
-        const user = userStorage.getUser();
-        if (user) {
-          dispatch({ type: 'SET_USER', payload: user });
+    const initializeAuth = async () => {
+      console.log('🔄 Initializing authentication...');
+      const token = localStorage.getItem('accessToken');
+      const userData = localStorage.getItem('user');
+      
+      console.log('📋 Auth tokens check:', { 
+        hasToken: !!token, 
+        hasUserData: !!userData,
+        tokenLength: token?.length 
+      });
+      
+      if (token && userData) {
+        try {
+          console.log('🔍 Verifying token with backend...');
+          // Verify token with backend
+          const response = await authService.getMe();
+          
+          if (response.success && response.data) {
+            // Token is valid, set user from backend response
+            console.log('✅ Token valid, user authenticated:', response.data.user.email);
+            setUser(response.data.user);
+          } else {
+            throw new Error('Token validation failed');
+          }
+        } catch (error) {
+          console.log('Token validation failed, attempting refresh:', error);
+          
+          // Try to refresh the token
+          const refreshToken = localStorage.getItem('refreshToken');
+          if (refreshToken) {
+            try {
+              console.log('🔄 Attempting token refresh...');
+              const refreshResponse = await authService.refreshToken(refreshToken);
+              if (refreshResponse.success && refreshResponse.data) {
+                // Update access token and try again
+                localStorage.setItem('accessToken', refreshResponse.data.accessToken);
+                console.log('🔄 New access token obtained, retrying user verification...');
+                
+                // Retry getting user info with new token
+                const retryResponse = await authService.getMe();
+                if (retryResponse.success && retryResponse.data) {
+                  setUser(retryResponse.data.user);
+                  console.log('✅ Token refreshed successfully, user authenticated:', retryResponse.data.user.email);
+                  return;
+                }
+              }
+            } catch (refreshError) {
+              console.log('❌ Token refresh failed:', refreshError);
+            }
+          } else {
+            console.log('❌ No refresh token available');
+          }
+          
+          // If refresh fails or no refresh token, clear storage
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          localStorage.removeItem('user');
+          setUser(null);
         }
+      } else {
+        console.log('❌ No tokens found in localStorage');
       }
+      
+      console.log('🏁 Authentication initialization complete');
+      setIsLoading(false);
     };
 
     initializeAuth();
   }, []);
 
   const login = async (credentials: LoginCredentials): Promise<void> => {
-    dispatch({ type: 'LOGIN_START' });
-
+    setIsLoading(true);
     try {
       const response = await authService.login(credentials);
       
@@ -119,38 +111,41 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         const { user, tokens } = response.data;
         
         // Store tokens and user data
-        tokenStorage.setTokens(tokens);
-        userStorage.setUser(user);
+        localStorage.setItem('accessToken', tokens.accessToken);
+        localStorage.setItem('refreshToken', tokens.refreshToken);
+        localStorage.setItem('user', JSON.stringify(user));
         
-        dispatch({ type: 'LOGIN_SUCCESS', payload: { user, tokens } });
+        setUser(user);
       } else {
         throw new Error(response.message || 'Login failed');
       }
-    } catch (error: any) {
-      const errorMessage = error.message || 'An error occurred during login';
-      dispatch({ type: 'LOGIN_FAILURE', payload: errorMessage });
-      throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const logout = (): void => {
-    authUtils.logout();
-    dispatch({ type: 'LOGOUT' });
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
+    setUser(null);
   };
 
-  const clearError = (): void => {
-    dispatch({ type: 'CLEAR_ERROR' });
+  const hasRole = (role: string): boolean => {
+    return user?.role === role;
   };
 
-  const contextValue: AuthContextType = {
-    ...state,
+  const value: AuthContextType = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
     login,
     logout,
-    clearError,
+    hasRole,
   };
 
   return (
-    <AuthContext.Provider value={contextValue}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

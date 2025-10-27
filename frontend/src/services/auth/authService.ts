@@ -1,6 +1,5 @@
-import { apiClient } from './api';
-import type { ApiResponse } from './api';
-import type { LoginResponse, User } from '../utils/auth';
+import { apiClient } from '../api';
+import type { ApiResponse } from '../api';
 
 export interface LoginCredentials {
   email: string;
@@ -15,6 +14,29 @@ export interface RegisterData {
   phone_number?: string;
   department?: string;
   designation?: string;
+}
+
+interface User {
+  _id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'sales' | 'support' | 'tech' | 'manager';
+  phone_number?: string;
+  department?: string;
+  designation?: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
+interface LoginResponse {
+  user: User;
+  tokens: AuthTokens;
 }
 
 class AuthService {

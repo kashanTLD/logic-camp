@@ -1,10 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { ProjectPayload } from '../types/project';
-import { projectApi } from '../services/projectApi';
-import { customerApi } from '../services/customerApi';
-import { serviceApi } from '../services/serviceApi';
-import { apiClient } from '../services/api';
 import LoadingSpinner from './LoadingSpinner';
 import AddCustomerModal from './AddCustomerModal';
 import FileUpload from './FileUpload';
@@ -19,6 +15,20 @@ interface User {
 }
 
 interface CreateProjectProps {
+  // Data props
+  customers: Customer[];
+  managers: User[];
+  supportStaff: User[];
+  availableServices: string[];
+  loading: boolean;
+  error?: string | null;
+  
+  // Callback props
+  onCreateProject: (projectData: ProjectPayload) => Promise<void>;
+  onCreateCustomer: (customerData: any) => Promise<Customer>;
+  onRefreshData: () => Promise<void>;
+  
+  // Layout props
   Layout: React.ComponentType<{
     title: string;
     subtitle: string;
@@ -34,19 +44,23 @@ interface CreateProjectProps {
 }
 
 const CreateProject: React.FC<CreateProjectProps> = ({ 
+  customers,
+  managers,
+  supportStaff,
+  availableServices,
+  loading,
+  error,
+  onCreateProject,
+  onCreateCustomer,
+  onRefreshData,
   Layout, 
   basePath, 
   userName = "User"
 }) => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [managers, setManagers] = useState<User[]>([]);
-  const [supportStaff, setSupportStaff] = useState<User[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
-  const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [customService, setCustomService] = useState('');
   const [showCustomServiceInput, setShowCustomServiceInput] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -67,53 +81,6 @@ const CreateProject: React.FC<CreateProjectProps> = ({
   });
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-
-  // Load initial data
-  useEffect(() => {
-    const loadInitialData = async () => {
-      try {
-        setLoadingData(true);
-        
-        // Load customers, managers, support staff, and services in parallel
-        const [customersRes, usersRes, servicesRes] = await Promise.all([
-          customerApi.getCustomers({ limit: 100 }),
-          apiClient.get('/admin/users?limit=100'),
-          serviceApi.getAllServices().catch(() => ({ success: false, data: [] }))
-        ]);
-
-        if (customersRes.success && customersRes.data) {
-          setCustomers(customersRes.data.customers || []);
-        }
-
-        if (usersRes.success && usersRes.data) {
-          // Handle different possible response structures
-          const users = (usersRes.data as any).users || usersRes.data || [];
-          setManagers(users.filter((user: User) => 
-            user.role === 'manager' || user.role === 'admin'
-          ));
-          setSupportStaff(users.filter((user: User) => 
-            user.role === 'support' || user.role === 'admin'
-          ));
-        }
-
-        // Load available services from database catalog
-        if (servicesRes.success && servicesRes.data) {
-          const serviceNames = (servicesRes.data as any[]).map((service: any) => service.service_name);
-          setAvailableServices(serviceNames.sort());
-        } else {
-          // Set empty array if API fails
-          setAvailableServices([]);
-        }
-      } catch (error: any) {
-        console.error('Error loading initial data:', error);
-        setError('Failed to load form data. Please refresh the page.');
-      } finally {
-        setLoadingData(false);
-      }
-    };
-
-    loadInitialData();
-  }, []);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -148,16 +115,13 @@ const CreateProject: React.FC<CreateProjectProps> = ({
   };
 
   const handleAddCustomService = () => {
-    if (customService.trim() && !formData.services?.includes(customService.trim())) {
+    if (customService.trim()) {
       const newService = customService.trim();
-      setFormData(prev => ({
+      setFormData((prev: ProjectPayload) => ({
         ...prev,
         services: [...(prev.services || []), newService]
       }));
-      // Add to available services for future use
-      if (!availableServices.includes(newService)) {
-        setAvailableServices(prev => [...prev, newService].sort());
-      }
+      // Note: availableServices is now managed by parent component
       setCustomService('');
       setShowCustomServiceInput(false);
     }
@@ -222,21 +186,19 @@ const CreateProject: React.FC<CreateProjectProps> = ({
     }
 
     try {
-      setLoading(true);
-      setError(null);
+      setSubmitting(true);
+      setSubmitError(null);
 
-      const response = await projectApi.createProject(formData);
+      await onCreateProject(formData);
       
-      if (response.success) {
-        navigate(`${basePath}/projects`, { 
-          state: { message: 'Project created successfully!' }
-        });
-      }
+      navigate(`${basePath}/projects`, { 
+        state: { message: 'Project created successfully!' }
+      });
     } catch (error: any) {
       console.error('Error creating project:', error);
-      setError(error.message || 'Failed to create project');
+      setSubmitError(error.message || 'Failed to create project');
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
@@ -244,10 +206,31 @@ const CreateProject: React.FC<CreateProjectProps> = ({
     navigate(`${basePath}/projects`);
   };
 
-  const handleCustomerAdded = (newCustomer: Customer) => {
-    setCustomers(prev => [newCustomer, ...prev]);
-    setFormData(prev => ({ ...prev, customer_id: newCustomer._id }));
-    setShowAddCustomerModal(false);
+  const handleCustomerAdded = async (customerData: any) => {
+    try {
+      // Clear any previous errors
+      setSubmitError(null);
+      
+      // Create the customer using the callback
+      const newCustomer = await onCreateCustomer(customerData);
+      
+      // Auto-select the newly created customer
+      setFormData(prev => ({ ...prev, customer_id: newCustomer._id }));
+      setShowAddCustomerModal(false);
+      console.log('✅ Customer created successfully:', newCustomer);
+      
+      // Refresh data to update the customers list
+      await onRefreshData();
+      
+      // Show success message temporarily
+      const successMessage = `Customer "${newCustomer.name}" created successfully!`;
+      console.log(successMessage);
+    } catch (error: any) {
+      console.error('❌ Error creating customer:', error);
+      setSubmitError(`Failed to create customer: ${error.message || 'Unknown error occurred'}`);
+      // Re-throw the error so the modal doesn't close
+      throw error;
+    }
   };
 
   const handleAddCustomerClick = () => {
@@ -263,7 +246,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
     console.log('Profile clicked');
   };
 
-  if (loadingData) {
+  if (loading) {
     return (
       <Layout
         title="Create Project"
@@ -295,8 +278,8 @@ const CreateProject: React.FC<CreateProjectProps> = ({
           <div>
             <h4 className="text-sm font-semibold text-cream mb-2">Total Upsells</h4>
             <h1 className="text-3xl font-bold text-cream tracking-wide mb-2">Create New Project</h1>
-            {error && (
-              <p className="text-red-400 text-sm">⚠️ {error}</p>
+            {(error || submitError) && (
+              <p className="text-red-400 text-sm">⚠️ {error || submitError}</p>
             )}
           </div>
           <button
@@ -682,10 +665,10 @@ const CreateProject: React.FC<CreateProjectProps> = ({
             </button>
             <button
               type="submit"
-              disabled={loading}
-              className=" text-cream font-medium px-6 py-3 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              disabled={submitting}
+              className="bg-parrot hover:bg-parrot/80 text-black font-medium px-6 py-3 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
-              {loading ? (
+              {submitting ? (
                 <>
                   <LoadingSpinner size="sm" />
                   Creating...
@@ -702,7 +685,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
       <AddCustomerModal
         isOpen={showAddCustomerModal}
         onClose={() => setShowAddCustomerModal(false)}
-        onCustomerAdded={handleCustomerAdded}
+        onSave={handleCustomerAdded}
       />
     </Layout>
   );

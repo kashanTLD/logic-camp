@@ -429,7 +429,7 @@ const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-4 p-6 border-t border-cream/20 flex-shrink-0">
+        <div className="flex justify-end gap-4 p-6 border-t border-cream/20 shrink-0">
           <button
             onClick={onClose}
             className="bg-gray/20 hover:bg-gray/30 text-cream border border-gray/40 hover:border-gray/60 px-6 py-2 rounded-xl font-medium transition-all duration-200"

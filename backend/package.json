@@ -17,6 +17,7 @@
     "sales:create": "pnpm exec ts-node src/scripts/createSales.ts",
     "services:seed": "pnpm exec ts-node src/scripts/seedServices.ts",
     "services:add": "pnpm exec ts-node src/scripts/addProjectServices.ts",
+    "seed:comprehensive": "pnpm exec ts-node src/scripts/seedComprehensiveData.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

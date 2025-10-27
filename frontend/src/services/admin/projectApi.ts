@@ -1,6 +1,6 @@
-import { apiClient } from './api';
-import type { ApiResponse } from './api';
-import type { ProjectDisplay, ProjectPayload, ProjectsResponse, ProjectResponse } from '../types/project';
+import { apiClient } from '../api';
+import type { ApiResponse } from '../api';
+import type { ProjectDisplay, ProjectPayload, ProjectsResponse, ProjectResponse } from '../../types/project';
 
 export class ProjectApiService {
   private basePath = '/admin/projects';

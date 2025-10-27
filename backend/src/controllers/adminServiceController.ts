@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import ProjectService from '../models/ProjectService';
+import ProjectServiceMapping from '../models/ProjectServiceMapping';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -10,8 +11,12 @@ export const getProjectServices = async (req: AuthRequest, res: Response): Promi
   try {
     const { projectId } = req.params;
     
-    const services = await ProjectService.find({ project_id: projectId })
+    // Get services for a specific project through junction table
+    const mappings = await ProjectServiceMapping.find({ project_id: projectId })
+      .populate('service_id')
       .sort({ created_at: -1 });
+
+    const services = mappings.map(mapping => mapping.service_id);
 
     res.json({
       success: true,
@@ -24,29 +29,18 @@ export const getProjectServices = async (req: AuthRequest, res: Response): Promi
 
 export const createProjectService = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { project_id, service_name, service_description } = req.body;
+    const { service_name, service_description } = req.body;
 
-    // Check if service already exists for this project
-    const existingService = await ProjectService.findOne({ 
-      project_id, 
-      service_name: { $regex: new RegExp(`^${service_name}$`, 'i') }
-    });
-
-    if (existingService) {
-      res.status(400).json({ 
-        success: false, 
-        message: 'Service already exists for this project' 
+    // Create or find service in central catalog
+    let service = await (ProjectService as any).findByName(service_name);
+    
+    if (!service) {
+      service = new ProjectService({
+        service_name,
+        service_description
       });
-      return;
+      await service.save();
     }
-
-    const service = new ProjectService({
-      project_id,
-      service_name,
-      service_description
-    });
-
-    await service.save();
 
     await (ActivityLog as any).createLog(
       req.user._id,
@@ -59,7 +53,7 @@ export const createProjectService = async (req: AuthRequest, res: Response): Pro
 
     res.status(201).json({
       success: true,
-      message: 'Project service created successfully',
+      message: 'Service created successfully in catalog',
       data: { service }
     });
   } catch (error: any) {

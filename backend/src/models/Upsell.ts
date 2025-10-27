@@ -3,6 +3,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 // Upsell interface
 export interface IUpsell extends Document {
   project_id: mongoose.Types.ObjectId;
+  service_id: mongoose.Types.ObjectId;
   amount: number;
   payment_status: 'pending' | 'paid' | 'failed' | 'refunded';
   payment_date?: Date;
@@ -17,6 +18,12 @@ const UpsellSchema: Schema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Project',
     required: [true, 'Project ID is required'],
+    index: true
+  },
+  service_id: {
+    type: Schema.Types.ObjectId,
+    ref: 'ProjectService',
+    required: [true, 'Service ID is required'],
     index: true
   },
   amount: {
@@ -67,6 +74,8 @@ const UpsellSchema: Schema = new Schema({
 
 // Compound indexes
 UpsellSchema.index({ project_id: 1, payment_status: 1 });
+UpsellSchema.index({ project_id: 1, service_id: 1 }, { unique: true }); // Prevent duplicate upsells for same project-service
+UpsellSchema.index({ service_id: 1, payment_status: 1 });
 UpsellSchema.index({ payment_status: 1, created_at: -1 });
 UpsellSchema.index({ payment_date: -1 });
 
@@ -130,7 +139,9 @@ UpsellSchema.methods.processRefund = function(reason?: string) {
 
 // Static methods
 UpsellSchema.statics.findByProject = function(projectId: string) {
-  return this.find({ project_id: projectId }).sort({ created_at: -1 });
+  return this.find({ project_id: projectId })
+    .populate('service_id', 'service_name service_description')
+    .sort({ created_at: -1 });
 };
 
 UpsellSchema.statics.findByStatus = function(status: string) {
@@ -140,7 +151,14 @@ UpsellSchema.statics.findByStatus = function(status: string) {
 UpsellSchema.statics.findPendingUpsells = function() {
   return this.find({ payment_status: 'pending' })
     .populate('project_id', 'name customer_id')
+    .populate('service_id', 'service_name service_description')
     .sort({ created_at: 1 });
+};
+
+UpsellSchema.statics.findByService = function(serviceId: string) {
+  return this.find({ service_id: serviceId })
+    .populate('project_id', 'name customer_id')
+    .sort({ created_at: -1 });
 };
 
 UpsellSchema.statics.findOverdueUpsells = function(days = 30) {

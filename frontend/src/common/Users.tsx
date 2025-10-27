@@ -4,22 +4,25 @@ import { Search, Plus, Edit, Trash2, ChevronDown } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
 import TableSkeleton from "./TableSkeleton";
 import AddEmployeeModal from "./AddEmployeeModal";
+import type { User } from "../types/user";
 
-// Employee interface based on User model
-interface Employee {
-  _id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'manager' | 'tech' | 'sales' | 'support';
-  designation: string;
-  phone_number: string;
-  department: string;
-  is_active: boolean;
-  created_at: Date;
-  updated_at: Date;
-}
+// Using User type from types/user.ts
+type Employee = User;
+
+import type { UserPayload } from "../types/user";
 
 interface UsersProps {
+  // Data props
+  users: Employee[];
+  loading: boolean;
+  error?: string | null;
+  
+  // Callback props
+  onAddUser: (userData: UserPayload) => Promise<void>;
+  onDeleteUser: (id: string) => Promise<void>;
+  onRefreshUsers: () => Promise<void>;
+  
+  // Layout props
   Layout: React.ComponentType<{
     title: string;
     subtitle: string;
@@ -35,87 +38,31 @@ interface UsersProps {
 }
 
 const Users: React.FC<UsersProps> = ({ 
+  users,
+  loading,
+  error,
+  onAddUser,
+  onDeleteUser,
+  onRefreshUsers,
   Layout, 
   basePath, 
   userName = "User"
 }) => {
   const navigate = useNavigate();
   
-  // State management
+  // Local state management
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [loading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // Mock data - in real app this would come from API
-  const [employees, setEmployees] = useState<Employee[]>([
-    {
-      _id: '1',
-      name: 'John Smith',
-      email: 'john.smith@logiccamp.com',
-      role: 'manager',
-      designation: 'Project Manager',
-      phone_number: '+92-321-1234567',
-      department: 'Operations',
-      is_active: true,
-      created_at: new Date('2024-01-15'),
-      updated_at: new Date('2024-10-20')
-    },
-    {
-      _id: '2',
-      name: 'Sarah Johnson',
-      email: 'sarah.johnson@logiccamp.com',
-      role: 'tech',
-      designation: 'Senior Developer',
-      phone_number: '+92-302-2345678',
-      department: 'Technology',
-      is_active: true,
-      created_at: new Date('2024-02-01'),
-      updated_at: new Date('2024-10-18')
-    },
-    {
-      _id: '3',
-      name: 'Mike Chen',
-      email: 'mike.chen@logiccamp.com',
-      role: 'tech',
-      designation: 'Full Stack Developer',
-      phone_number: '+92-333-3456789',
-      department: 'Technology',
-      is_active: true,
-      created_at: new Date('2024-03-10'),
-      updated_at: new Date('2024-10-15')
-    },
-    {
-      _id: '4',
-      name: 'Emily Davis',
-      email: 'emily.davis@logiccamp.com',
-      role: 'support',
-      designation: 'Customer Support Lead',
-      phone_number: '+92-345-4567890',
-      department: 'Customer Success',
-      is_active: true,
-      created_at: new Date('2024-04-05'),
-      updated_at: new Date('2024-10-12')
-    },
-    {
-      _id: '5',
-      name: 'Alex Rodriguez',
-      email: 'alex.rodriguez@logiccamp.com',
-      role: 'sales',
-      designation: 'Sales Manager',
-      phone_number: '+92-356-5678901',
-      department: 'Sales',
-      is_active: false,
-      created_at: new Date('2024-05-20'),
-      updated_at: new Date('2024-09-30')
-    }
-  ]);
-
   // Filter employees based on search and filters
   const filteredEmployees = useMemo(() => {
-    return employees.filter((emp) => {
+    if (!users || !Array.isArray(users)) {
+      return [];
+    }
+    return users.filter((emp) => {
       const matchesSearch = !searchQuery || 
         emp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         emp.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -129,20 +76,38 @@ const Users: React.FC<UsersProps> = ({
       
       return matchesSearch && matchesRole && matchesStatus;
     });
-  }, [employees, searchQuery, roleFilter, statusFilter]);
+  }, [users, searchQuery, roleFilter, statusFilter]);
 
   // Get unique roles for filter dropdown
   const uniqueRoles = useMemo(() => {
-    return [...new Set(employees.map(emp => emp.role))];
-  }, [employees]);
+    if (!users || !Array.isArray(users)) {
+      return [];
+    }
+    return [...new Set(users.map(emp => emp.role))];
+  }, [users]);
 
   // Handle actions
   const handleAddEmployee = () => {
     setIsAddModalOpen(true);
   };
 
-  const handleEmployeeAdded = (newEmployee: Employee) => {
-    setEmployees(prev => [...prev, newEmployee]);
+  const handleEmployeeAdded = async (newEmployee: Employee) => {
+    try {
+      await onAddUser({
+        name: newEmployee.name,
+        email: newEmployee.email,
+        role: newEmployee.role,
+        designation: newEmployee.designation,
+        phone_number: newEmployee.phone_number,
+        department: newEmployee.department,
+        is_active: newEmployee.is_active
+      });
+      // Refresh data after successful add
+      await onRefreshUsers();
+    } catch (error: any) {
+      console.error('Error adding employee:', error);
+      alert(error.message || 'Failed to add employee');
+    }
   };
 
   const handleEditEmployee = (id: string) => {
@@ -154,12 +119,12 @@ const Users: React.FC<UsersProps> = ({
     
     try {
       setDeleteLoading(id);
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setEmployees(employees.filter(emp => emp._id !== id));
-    } catch (error) {
+      await onDeleteUser(id);
+      // Refresh data after successful delete
+      await onRefreshUsers();
+    } catch (error: any) {
       console.error('Error deleting employee:', error);
-      alert('Failed to delete employee');
+      alert(error.message || 'Failed to delete employee');
     } finally {
       setDeleteLoading(null);
     }
@@ -200,6 +165,11 @@ const Users: React.FC<UsersProps> = ({
         <div>
           <h1 className="text-3xl font-bold text-parrot tracking-wide mb-2">All Employees</h1>
           <p className="text-cream/60">Manage your team members and their access</p>
+          {error && (
+            <p className="text-red-400 text-sm mt-2">
+              ⚠️ {error} (Using fallback data)
+            </p>
+          )}
         </div>
         <button
           onClick={handleAddEmployee}
@@ -334,15 +304,15 @@ const Users: React.FC<UsersProps> = ({
       {/* Summary Stats */}
       <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-parrot">{employees.length}</p>
+          <p className="text-2xl font-bold text-parrot">{users?.length || 0}</p>
           <p className="text-sm text-cream/70">Total Employees</p>
         </div>
         <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-green-300">{employees.filter(e => e.is_active).length}</p>
+          <p className="text-2xl font-bold text-green-300">{users?.filter((e: Employee) => e.is_active).length || 0}</p>
           <p className="text-sm text-cream/70">Active</p>
         </div>
         <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-blue-300">{employees.filter(e => e.role === 'tech').length}</p>
+          <p className="text-2xl font-bold text-blue-300">{users?.filter((e: Employee) => e.role === 'tech').length || 0}</p>
           <p className="text-sm text-cream/70">Tech Team</p>
         </div>
         <div className="bg-black/40 border border-gray/40 rounded-xl p-4 text-center">

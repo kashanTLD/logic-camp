@@ -13,6 +13,8 @@ interface ApiError {
 class ApiClient {
   private baseURL: string;
   private defaultHeaders: HeadersInit;
+  private isRefreshing: boolean = false;
+  private refreshPromise: Promise<string | null> | null = null;
 
   constructor() {
     this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
@@ -25,9 +27,81 @@ class ApiClient {
     return localStorage.getItem('accessToken');
   }
 
+  private getRefreshToken(): string | null {
+    return localStorage.getItem('refreshToken');
+  }
+
+  private async refreshAccessToken(): Promise<string | null> {
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.isRefreshing = true;
+    this.refreshPromise = this._performTokenRefresh();
+    
+    try {
+      const newToken = await this.refreshPromise;
+      return newToken;
+    } finally {
+      this.isRefreshing = false;
+      this.refreshPromise = null;
+    }
+  }
+
+  private async _performTokenRefresh(): Promise<string | null> {
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) {
+      this.clearAuthData();
+      return null;
+    }
+
+    try {
+      const response = await fetch(`${this.baseURL}/auth/refresh`, {
+        method: 'POST',
+        headers: this.defaultHeaders,
+        body: JSON.stringify({ refreshToken })
+      });
+
+      if (!response.ok) {
+        throw new Error('Token refresh failed');
+      }
+
+      const data = await response.json();
+      if (data.success && data.data?.accessToken) {
+        localStorage.setItem('accessToken', data.data.accessToken);
+        return data.data.accessToken;
+      }
+
+      throw new Error('Invalid refresh response');
+    } catch (error) {
+      console.error('Token refresh failed:', error);
+      this.clearAuthData();
+      return null;
+    }
+  }
+
+  private clearAuthData(): void {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('user');
+    
+    // Redirect to appropriate login page based on current path
+    const currentPath = window.location.pathname;
+    if (currentPath.startsWith('/tech')) {
+      window.location.href = '/tech/login';
+    } else if (currentPath.startsWith('/support')) {
+      window.location.href = '/support/login';
+    } else if (currentPath.startsWith('/sales')) {
+      window.location.href = '/sales/login';
+    } else {
+      window.location.href = '/admin/login';
+    }
+  }
+
   private async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    isRetry: boolean = false
   ): Promise<ApiResponse<T>> {
     const url = `${this.baseURL}${endpoint}`;
     const token = this.getAuthToken();
@@ -46,6 +120,15 @@ class ApiClient {
       const data = await response.json();
 
       if (!response.ok) {
+        // If 401 and not already a retry, try to refresh token
+        if (response.status === 401 && !isRetry && endpoint !== '/auth/refresh') {
+          const newToken = await this.refreshAccessToken();
+          if (newToken) {
+            // Retry the request with new token
+            return this.request<T>(endpoint, options, true);
+          }
+        }
+
         throw {
           success: false,
           message: data.message || `HTTP ${response.status}: ${response.statusText}`,
