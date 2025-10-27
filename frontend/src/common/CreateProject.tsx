@@ -7,6 +7,7 @@ import { serviceApi } from '../services/serviceApi';
 import { apiClient } from '../services/api';
 import LoadingSpinner from './LoadingSpinner';
 import AddCustomerModal from './AddCustomerModal';
+import FileUpload from './FileUpload';
 
 import type { Customer } from '../types/customer';
 
@@ -48,6 +49,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
   const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [customService, setCustomService] = useState('');
   const [showCustomServiceInput, setShowCustomServiceInput] = useState(false);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
   const [formData, setFormData] = useState<ProjectPayload>({
     customer_id: '',
@@ -166,6 +168,15 @@ const CreateProject: React.FC<CreateProjectProps> = ({
       ...prev,
       services: prev.services?.filter(s => s !== service) || []
     }));
+  };
+
+  // File handling functions
+  const handleFileUpload = (file: File) => {
+    setUploadedFiles(prev => [...prev, file]);
+  };
+
+  const handleRemoveFile = (index: number) => {
+    setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
   const validateForm = (): boolean => {
@@ -309,7 +320,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="name"
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
                 placeholder="Enter project name"
               />
               {formErrors.name && (
@@ -327,7 +338,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 value={formData.description}
                 onChange={handleInputChange}
                 rows={3}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all resize-none"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all resize-none"
                 placeholder="Enter project description"
               />
             </div>
@@ -344,7 +355,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
 
                   
                 >
-                  <span className="text-sm">+</span>
+                  <span className="text-cream">+</span>
                   Add Customer
                 </button>
               </div>
@@ -352,7 +363,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="customer_id"
                 value={formData.customer_id}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               >
                 <option value="">Select a customer</option>
                 {customers.map(customer => (
@@ -375,7 +386,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="manager_id"
                 value={formData.manager_id}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               >
                 <option value="">Select a manager</option>
                 {managers.map(manager => (
@@ -398,7 +409,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="support_id"
                 value={formData.support_id}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               >
                 <option value="">Select support staff</option>
                 {supportStaff.map(staff => (
@@ -421,7 +432,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="status"
                 value={formData.status}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               >
                 <option value="planning">Planning</option>
                 <option value="todo">Todo</option>
@@ -441,7 +452,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="priority"
                 value={formData.priority}
                 onChange={handleInputChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               >
                 <option value="low">Low</option>
                 <option value="medium">Medium</option>
@@ -462,7 +473,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 onChange={handleInputChange}
                 min="0"
                 step="0.01"
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
                 placeholder="0.00"
               />
               {formErrors.total_amount && (
@@ -482,7 +493,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 onChange={handleInputChange}
                 min="0"
                 step="0.01"
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
                 placeholder="0.00"
               />
               {formErrors.sale_price && (
@@ -502,7 +513,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 onChange={handleInputChange}
                 min="0"
                 step="0.01"
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
                 placeholder="0.00"
               />
               {formErrors.monthly_recurring_amount && (
@@ -520,7 +531,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 name="end_date"
                 value={formData.end_date ? formData.end_date.toISOString().split('T')[0] : ''}
                 onChange={handleDateChange}
-                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
               />
             </div>
 
@@ -533,7 +544,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCustomServiceInput(!showCustomServiceInput)}
-                  className="bg-parrot/20 hover:bg-parrot/30 text-cream border border-parrot/40 hover:border-parrot/60 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 flex items-center gap-1"
+                  className="bg-cream/20 hover:bg-cream/30 text-cream border border-cream/40 hover:border-cream/60 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 flex items-center gap-1"
                 >
                   <span className="text-cream">+</span>
                   Add Custom Service
@@ -549,14 +560,14 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                       value={customService}
                       onChange={(e) => setCustomService(e.target.value)}
                       placeholder="Enter custom service name"
-                      className="flex-1 bg-black/40 border border-gray/30 rounded-lg px-3 py-2 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all text-sm"
+                      className="flex-1 bg-black/40 border border-gray/30 rounded-lg px-3 py-2 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all text-sm"
                       onKeyPress={(e) => e.key === 'Enter' && handleAddCustomService()}
                     />
                     <button
                       type="button"
                       onClick={handleAddCustomService}
                       disabled={!customService.trim()}
-                      className="bg-parrot hover:bg-parrot/80 text-black px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="bg-cream hover:bg-cream/80 text-black px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Add
                     </button>
@@ -582,13 +593,13 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                     {formData.services.map(service => (
                       <span
                         key={service}
-                        className="inline-flex items-center gap-1 bg-parrot/20 text-parrot border border-parrot/40 px-3 py-1 rounded-full text-sm"
+                        className="inline-flex items-center gap-1 bg-cream/20 text-cream border border-cream/40 px-3 py-1 rounded-full text-sm"
                       >
                         {service}
                         <button
                           type="button"
                           onClick={() => handleRemoveService(service)}
-                          className="ml-1 text-cream hover:text-parrot/80 transition-colors"
+                          className="ml-1 text-cream hover:text-cream/80 transition-colors"
                         >
                           ×
                         </button>
@@ -606,13 +617,58 @@ const CreateProject: React.FC<CreateProjectProps> = ({
                       type="checkbox"
                       checked={formData.services?.includes(service) || false}
                       onChange={() => handleServiceChange(service)}
-                      className="w-4 h-4 text-parrot bg-black/40 border-gray/30 rounded focus:ring-parrot focus:ring-2"
+                      className="w-4 h-4 text-cream bg-black/40 border-gray/30 rounded focus:ring-cream focus:ring-2"
                     />
                     <span className="text-cream/80 text-sm">{service}</span>
                   </label>
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* File Upload Section */}
+          <div className="bg-black/40 border border-gray/30 rounded-xl p-6">
+            <h3 className="text-cream/90 font-medium mb-4">Project Files</h3>
+            
+            <div className="mb-4">
+              <FileUpload
+                title="Upload Project Files"
+                onFileSelect={handleFileUpload}
+              />
+            </div>
+
+            {/* Uploaded Files List */}
+            {uploadedFiles.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-cream/80 text-sm font-medium">Uploaded Files ({uploadedFiles.length})</h4>
+                <div className="space-y-2">
+                  {uploadedFiles.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between bg-black/30 border border-gray/30 rounded-lg p-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-cream/20 rounded-lg flex items-center justify-center">
+                          <span className="text-cream text-xs font-medium">
+                            {file.name.split('.').pop()?.toUpperCase()}
+                          </span>
+                        </div>
+                        <div>
+                          <p className="text-cream/90 text-sm font-medium">{file.name}</p>
+                          <p className="text-cream/60 text-xs">
+                            {(file.size / 1024 / 1024).toFixed(2)} MB
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFile(index)}
+                        className="text-red-400 hover:text-red-300 transition-colors p-1"
+                      >
+                        <span className="text-lg">×</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Form Actions */}
@@ -627,7 +683,7 @@ const CreateProject: React.FC<CreateProjectProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="bg-parrot hover:bg-parrot/80 text-cream font-medium px-6 py-3 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className=" text-cream font-medium px-6 py-3 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {loading ? (
                 <>

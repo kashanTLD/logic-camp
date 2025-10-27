@@ -5,6 +5,7 @@ import Login from "./routes/admin/auth/Login"
 import AdminDash from "./routes/admin/components/AdminDash"
 import AdminProjects from "./routes/admin/components/Projects"
 import AdminCreateProject from "./routes/admin/components/CreateProject"
+import AdminProjectDetail from "./routes/admin/components/AdminProjectDetail"
 import ProjectEdit from "./routes/admin/components/ProjectEdit"
 import ProjectRecurring from "./routes/admin/components/ProjectRecurring"
 import ProjectUpsell from "./routes/admin/components/ProjectUpsell"
@@ -23,6 +24,7 @@ import TechLogin from "./routes/tech/auth/login"
 import TechDash from "./routes/tech/components/TechDash"
 import TechProjects from "./routes/tech/components/Projects"
 import TechCreateProject from "./routes/tech/components/CreateProject"
+import TechProjectDetail from "./routes/tech/components/TechProjectDetail"
 import TechUsers from "./routes/tech/components/Users"
 import TechAddEmployee from "./routes/tech/components/AddEmployee"
 import TechEditEmployee from "./routes/tech/components/EditEmployee"
@@ -35,12 +37,14 @@ import SupportDash from "./routes/support/components/SupportDash"
 import SupportProjects from "./routes/support/components/SupportProjects"
 import SupportCreateProject from "./routes/support/components/SupportCreateProject"
 import SupportProjectEdit from "./routes/support/components/SupportProjectEdit"
+import SupportProjectDetail from "./routes/support/components/SupportProjectDetail"
 import SupportGoals from "./routes/support/components/SupportGoals"
 import SupportChat from "./routes/support/components/SupportChat"
 import SupportUpsell from "./routes/support/components/SupportUpsell"
 import SupportRecurring from "./routes/support/components/SupportRecurring"
 import SalesLogin from "./routes/sales/auth/Login"
 import SalesDash from "./routes/sales/components/SalesDash"
+import AddCustomer from "./routes/sales/components/AddCustomer"
 import SalesChat from "./routes/sales/components/SalesChat"
 import SalesDirectory from "./routes/sales/components/SalesDirectory"
 import SalesAddBusiness from "./routes/sales/components/SalesAddBusiness"
@@ -73,6 +77,11 @@ const App = () => {
           <Route path="/admin/projects/create" element={
             <ProtectedRoute requiredRole="admin">
               <AdminCreateProject/>
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/projects/detail/:id" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminProjectDetail/>
             </ProtectedRoute>
           } />
           <Route path="/admin/projects/edit/:id" element={
@@ -166,6 +175,11 @@ const App = () => {
               <TechCreateProject/>
             </ProtectedRoute>
           } />
+          <Route path="/tech/projects/detail/:id" element={
+            <ProtectedRoute requiredRole="tech">
+              <TechProjectDetail/>
+            </ProtectedRoute>
+          } />
           <Route path="/tech/projects/edit/:id" element={
             <ProtectedRoute requiredRole="tech">
               <TechProjectEdit/>
@@ -222,6 +236,11 @@ const App = () => {
               <SupportProjectEdit/>
             </ProtectedRoute>
           } />
+          <Route path="/support/projects/:id" element={
+            <ProtectedRoute requiredRole="support">
+              <SupportProjectDetail/>
+            </ProtectedRoute>
+          } />
           <Route path="/support/goals" element={
             <ProtectedRoute requiredRole="support">
               <SupportGoals/>
@@ -246,6 +265,11 @@ const App = () => {
           <Route path="/sales/dashboard" element={
             <ProtectedRoute requiredRole="sales">
               <SalesDash/>
+            </ProtectedRoute>
+          } />
+          <Route path="/sales/customers/add" element={
+            <ProtectedRoute requiredRole="sales">
+              <AddCustomer/>
             </ProtectedRoute>
           } />
           <Route path="/sales/chat" element={

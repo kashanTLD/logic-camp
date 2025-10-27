@@ -62,7 +62,7 @@ const supportChatContacts = [
   },
   {
     id: "internal4",
-    name: "Admin Team - Jennifer White",
+    name: "Admin Team - Jennifer cream",
     lastMessage: "Monthly support report is ready",
     timestamp: new Date(Date.now() - 86400000), // 1 day ago
     unreadCount: 0,

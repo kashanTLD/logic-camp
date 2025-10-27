@@ -65,6 +65,10 @@ const Projects: React.FC<ProjectsProps> = ({
     navigate(`${basePath}/projects/edit/${id}`);
   };
 
+  const handleProjectDetail = (id: string) => {
+    navigate(`${basePath}/projects/detail/${id}`);
+  };
+
   const handleCreateProject = () => {
     navigate(`${basePath}/projects/create`);
   };
@@ -114,7 +118,7 @@ const Projects: React.FC<ProjectsProps> = ({
     switch (status) {
       case 'planning': return 'bg-gray-500/20 text-gray-300 border border-gray-500/30';
       case 'todo': return 'bg-blue-500/20 text-blue-300 border border-blue-500/30';
-      case 'in_progress': return 'bg-parrot/20 text-parrot border border-parrot/30';
+      case 'in_progress': return 'bg-cream/20 text-cream border border-cream/30';
       case 'review': return 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30';
       case 'completed': return 'bg-green-500/20 text-green-300 border border-green-500/30';
       case 'cancelled': return 'bg-red-500/20 text-red-300 border border-red-500/30';
@@ -354,14 +358,14 @@ const Projects: React.FC<ProjectsProps> = ({
       {/* Page Title and Create Button */}
       <div className="mb-5 flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-parrot tracking-wide mb-2">All Projects</h1>
+          <h1 className="text-3xl font-bold text-cream tracking-wide mb-2">All Projects</h1>
           {error && (
             <p className="text-red-400 text-sm">⚠️ {error}</p>
           )}
         </div>
         <button
           onClick={handleCreateProject}
-          className="bg-parrot hover:bg-parrot/80 text-white font-medium px-6 py-3 rounded-xl transition-all duration-200 flex items-center gap-2"
+          className=" text-cream font-medium px-6 py-3 rounded-xl transition-all duration-200 flex items-center gap-2"
         >
           <span className="text-lg">+</span>
           Create Project
@@ -376,13 +380,13 @@ const Projects: React.FC<ProjectsProps> = ({
             placeholder="Search projects by name or description..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+            className="w-full bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+          className="bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
         >
           <option value="">All Status</option>
           <option value="planning">Planning</option>
@@ -395,7 +399,7 @@ const Projects: React.FC<ProjectsProps> = ({
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+          className="bg-black/40 border border-gray/30 rounded-xl px-4 py-3 text-cream focus:ring-2 focus:ring-cream focus:outline-none transition-all"
         >
           <option value="">All Priority</option>
           <option value="low">Low</option>
@@ -405,7 +409,7 @@ const Projects: React.FC<ProjectsProps> = ({
         </select>
         <button
           type="submit"
-          className="bg-parrot/20 hover:bg-parrot/30 text-parrot border border-parrot/40 hover:border-parrot/60 px-6 py-3 rounded-xl font-medium transition-all duration-200"
+          className="bg-cream/20 hover:bg-cream/30 text-cream border border-cream/40 hover:border-cream/60 px-6 py-3 rounded-xl font-medium transition-all duration-200"
         >
           Search
         </button>
@@ -444,12 +448,13 @@ const Projects: React.FC<ProjectsProps> = ({
               return (
                 <div 
                   key={project._id} 
-                  className="grid grid-cols-9 gap-4 p-4 hover:bg-gray/10 transition-all duration-200"
+                  onClick={() => handleProjectDetail(project._id)}
+                  className="grid grid-cols-9 gap-4 p-4 hover:bg-gray/10 transition-all duration-200 cursor-pointer"
                 >
                   <div className="text-cream/90 font-medium">{project.name}</div>
                   <div className="text-cream/70">{project.customer_name || (project.customer_id ? `Client ${project.customer_id}` : 'N/A')}</div>
                   <div className="text-cream/70">{project.manager_name || (project.manager_id ? `Manager ${project.manager_id}` : 'N/A')}</div>
-                  <div className="text-parrot font-medium">
+                  <div className="text-cream font-medium">
                     ${project.sale_price?.toLocaleString() || project.total_amount?.toLocaleString() || '0'}
                   </div>
                   <div>
@@ -462,30 +467,36 @@ const Projects: React.FC<ProjectsProps> = ({
                       {priorityInfo.label}
                     </span>
                   </div>
-                  <div className="text-white/70">
+                  <div className="text-cream/70">
                     <div className="flex items-center gap-2">
                       <div className="w-12 bg-gray/30 rounded-full h-2">
                         <div 
-                          className="bg-parrot h-2 rounded-full transition-all duration-300" 
+                          className="bg-cream h-2 rounded-full transition-all duration-300" 
                           style={{ width: `${project.progress || 0}%` }}
                         ></div>
                       </div>
                       <span className="text-xs">{project.progress || 0}%</span>
                     </div>
                   </div>
-                  <div className="text-white/70 text-xs">
+                  <div className="text-cream/70 text-xs">
                     {project.service_names?.slice(0, 2).join(', ') || project.services?.slice(0, 2).join(', ') || 'N/A'}
                     {((project.service_names?.length || project.services?.length) || 0) > 2 && ` +${((project.service_names?.length || project.services?.length) || 0) - 2}`}
                   </div>
                   <div className="flex gap-2">
                     <button 
-                      onClick={() => handleEdit(project._id)}
-                      className="bg-parrot/20 hover:bg-parrot/30 text-parrot border border-parrot/40 hover:border-parrot/60 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleEdit(project._id);
+                      }}
+                      className="bg-cream/20 hover:bg-cream/30 text-cream border border-cream/40 hover:border-cream/60 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200"
                     >
                       Edit
                     </button>
                     <button
-                      onClick={() => handleDelete(project._id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete(project._id);
+                      }}
                       disabled={deleteLoading === project._id}
                       className="bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 hover:border-red-500/60 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                     >

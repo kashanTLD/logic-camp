@@ -227,26 +227,26 @@ const SupportRecurring: React.FC = () => {
       <div className="space-y-6">
         {/* Stats Cards - Matching Reference Image */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-black/60 border border-white/20 rounded-xl p-4 text-center">
+          <div className="bg-black/60 border border-cream/20 rounded-xl p-4 text-center">
             <p className="text-sm text-cream mb-1">Total Recurring Amount</p>
             <h2 className="text-xl font-semibold text-cream">${stats.totalRecurringAmount.toLocaleString()} / month</h2>
           </div>
-          <div className="bg-black/60 border border-white/20 rounded-xl p-4 text-center">
+          <div className="bg-black/60 border border-cream/20 rounded-xl p-4 text-center">
             <p className="text-sm text-cream mb-1">Active Recurring Deals</p>
             <h2 className="text-xl font-semibold text-blue-400">{stats.activeRecurringDeals}</h2>
           </div>
-          <div className="bg-black/60 border border-white/20 rounded-xl p-4 text-center">
+          <div className="bg-black/60 border border-cream/20 rounded-xl p-4 text-center">
             <p className="text-sm text-cream mb-1">Average Deal Value</p>
             <h2 className="text-xl font-semibold text-purple-400">${stats.averageDealValue}</h2>
           </div>
-          <div className="bg-black/60 border border-white/20 rounded-xl p-4 text-center">
+          <div className="bg-black/60 border border-cream/20 rounded-xl p-4 text-center">
             <p className="text-sm text-cream mb-1">Churn Rate</p>
             <h2 className="text-xl font-semibold text-orange-400">{stats.churnRate}%</h2>
           </div>
         </div>
 
         {/* Recurring Revenue Table Section */}
-        <div className="bg-black/60 border border-white/20 rounded-2xl backdrop-blur-md overflow-hidden">
+        <div className="bg-black/60 border border-cream/20 rounded-2xl backdrop-blur-md overflow-hidden">
           {/* Table Header Section */}
           <div className="p-6 border-b border-gray/30">
             <div className="flex items-center justify-between mb-4">
@@ -254,7 +254,7 @@ const SupportRecurring: React.FC = () => {
               <div className="flex gap-4">
                 <button 
                   onClick={() => setShowAddModal(true)}
-                  className="bg-parrot/20 text-parrot border border-parrot/40 px-4 py-2 rounded-xl text-sm hover:bg-parrot/30 transition-colors flex items-center gap-2"
+                  className="bg-cream/20 text-cream border border-cream/40 px-4 py-2 rounded-xl text-sm hover:bg-cream/30 transition-colors flex items-center gap-2"
                 >
                   <Plus size={16} />
                   Add Recurring
@@ -266,7 +266,7 @@ const SupportRecurring: React.FC = () => {
                     placeholder="Search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="bg-black/40 border border-gray/30 rounded-xl pl-10 pr-4 py-2 text-cream placeholder-white/50 focus:ring-2 focus:ring-parrot focus:outline-none transition-all"
+                    className="bg-black/40 border border-gray/30 rounded-xl pl-10 pr-4 py-2 text-cream placeholder-cream/50 focus:ring-2 focus:ring-cream focus:outline-none transition-all"
                   />
                 </div>
                 <button className="bg-gray/20 text-cream border border-gray/40 px-4 py-2 rounded-xl text-sm hover:bg-gray/30 transition-colors">

@@ -449,44 +449,6 @@ const ProjectEdit: React.FC<ProjectEditProps> = ({
             </div>
           </div>
 
-          {/* Project Discussion */}
-          <div className="bg-black/40 border border-gray/40 rounded-2xl p-6">
-            <h3 className="text-lg font-medium text-cream/90 mb-4">Project Discussion</h3>
-            <div className="space-y-4">
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-parrot/20 rounded-full flex items-center justify-center">
-                  <span className="text-parrot text-sm font-semibold">A</span>
-                </div>
-                <div className="flex-1">
-                  <div className="bg-black/30 border border-gray/30 rounded-lg p-3">
-                    <p className="text-cream/90 text-sm">Initial project requirements discussed with client.</p>
-                    <span className="text-cream/50 text-xs">2 hours ago</span>
-                  </div>
-                </div>
-              </div>
-              <div className="flex gap-3">
-                <div className="w-8 h-8 bg-parrot/20 rounded-full flex items-center justify-center">
-                  <span className="text-parrot text-sm font-semibold">B</span>
-                </div>
-                <div className="flex-1">
-                  <div className="bg-black/30 border border-gray/30 rounded-lg p-3">
-                    <p className="text-cream/90 text-sm">Frontend mockups approved by client.</p>
-                    <span className="text-cream/50 text-xs">1 day ago</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="mt-4">
-              <textarea
-                placeholder="Add a message..."
-                className="w-full bg-black/40 border border-gray/30 rounded-lg px-3 py-2 text-cream text-sm resize-none"
-                rows={3}
-              />
-              <button className="mt-2 bg-parrot/20 text-parrot border border-parrot/40 px-4 py-2 rounded-lg text-sm hover:bg-parrot/30">
-                Send
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Right Column - Files */}

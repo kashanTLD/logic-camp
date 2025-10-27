@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import SupportLayout from "../SupportLayout";
-import { Search, Filter, Edit, Plus } from "lucide-react";
+import { Search, Filter, Plus } from "lucide-react";
 
 // Mock data for support projects
 const mockSupportProjects = [
@@ -84,12 +84,13 @@ const SupportProjects: React.FC = () => {
     console.log('Profile clicked');
   };
 
-  const handleEdit = (projectId: number) => {
-    navigate(`/support/projects/edit/${projectId}`);
-  };
 
   const handleCreateProject = () => {
     navigate('/support/projects/create');
+  };
+
+  const handleProjectClick = (projectId: number) => {
+    navigate(`/support/projects/${projectId}`);
   };
 
   return (
@@ -161,21 +162,24 @@ const SupportProjects: React.FC = () => {
 
           {/* Table Header Row */}
           <div className="bg-green/20 border-b border-green/30">
-            <div className="grid grid-cols-7 gap-4 p-4">
+            <div className="grid grid-cols-6 gap-4 p-4">
               <div className="text-cream/90 font-medium text-sm">no</div>
               <div className="text-cream/90 font-medium text-sm">name</div>
               <div className="text-cream/90 font-medium text-sm">business name</div>
               <div className="text-cream/90 font-medium text-sm">services</div>
               <div className="text-cream/90 font-medium text-sm">goals</div>
               <div className="text-cream/90 font-medium text-sm">status</div>
-              <div className="text-cream/90 font-medium text-sm">edit</div>
             </div>
           </div>
 
           {/* Table Body */}
           <div className="divide-y divide-green/20">
             {filteredProjects.length > 0 ? filteredProjects.map((project) => (
-              <div key={project.id} className="grid grid-cols-7 gap-4 p-4 hover:bg-green/10 transition-all duration-200">
+              <div 
+                key={project.id} 
+                onClick={() => handleProjectClick(project.id)}
+                className="grid grid-cols-6 gap-4 p-4 hover:bg-green/10 transition-all duration-200 cursor-pointer"
+              >
                 <div className="text-cream/90 font-medium">{project.id}</div>
                 <div className="text-cream font-medium">{project.name}</div>
                 <div className="text-cream/80">{project.businessName}</div>
@@ -191,15 +195,6 @@ const SupportProjects: React.FC = () => {
                   <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(project.status)}`}>
                     {project.status.charAt(0).toUpperCase() + project.status.slice(1).replace('_', ' ')}
                   </span>
-                </div>
-                <div>
-                  <button
-                    onClick={() => handleEdit(project.id)}
-                    className="bg-green/20 hover:bg-green/30 text-cream border border-green/40 hover:border-green/60 px-3 py-1 rounded-tl-xl rounded-br-xl rounded-tr-md rounded-bl-md text-xs font-medium transition-all duration-200 flex items-center gap-1"
-                  >
-                    <Edit size={12} />
-                    Edit
-                  </button>
                 </div>
               </div>
             )) : (

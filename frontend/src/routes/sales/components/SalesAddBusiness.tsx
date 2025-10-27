@@ -1,307 +1,191 @@
 import React, { useState } from 'react';
 import SalesLayout from '../SalesLayout';
-import { Save, X } from 'lucide-react';
+import { Search, Filter } from 'lucide-react';
 
-interface BusinessFormData {
-  businessName: string;
-  contactPerson: string;
-  email: string;
-  phone: string;
-  industry: string;
-  location: string;
-  website: string;
-  companySize: string;
-  budget: string;
-  notes: string;
-}
+// Mock leads data - this would come from your backend/database
+const mockLeadsData = [
+  {
+    id: 1,
+    leadName: "Tech Solutions Inc",
+    contactPerson: "John Smith",
+    email: "john@techsolutions.com",
+    phone: "+1 (555) 123-4567",
+    status: "New",
+    source: "Website",
+    dateCreated: "2024-10-20",
+    priority: "High"
+  },
+  {
+    id: 2,
+    leadName: "Digital Marketing Pro",
+    contactPerson: "Sarah Johnson",
+    email: "sarah@digitalmarketing.com",
+    phone: "+1 (555) 234-5678",
+    status: "Contacted",
+    source: "Referral",
+    dateCreated: "2024-10-18",
+    priority: "Medium"
+  },
+  {
+    id: 3,
+    leadName: "E-commerce Experts",
+    contactPerson: "Mike Davis",
+    email: "mike@ecommerceexperts.com",
+    phone: "+1 (555) 345-6789",
+    status: "Qualified",
+    source: "Social Media",
+    dateCreated: "2024-10-15",
+    priority: "High"
+  },
+  {
+    id: 4,
+    leadName: "Startup Innovations",
+    contactPerson: "Emily Wilson",
+    email: "emily@startupinnovations.com",
+    phone: "+1 (555) 456-7890",
+    status: "New",
+    source: "Cold Call",
+    dateCreated: "2024-10-22",
+    priority: "Low"
+  },
+  {
+    id: 5,
+    leadName: "Healthcare Systems",
+    contactPerson: "David Brown",
+    email: "david@healthcaresystems.com",
+    phone: "+1 (555) 567-8901",
+    status: "Proposal Sent",
+    source: "Website",
+    dateCreated: "2024-10-10",
+    priority: "High"
+  }
+];
 
 const SalesAddBusiness: React.FC = () => {
-  const [formData, setFormData] = useState<BusinessFormData>({
-    businessName: '',
-    contactPerson: '',
-    email: '',
-    phone: '',
-    industry: '',
-    location: '',
-    website: '',
-    companySize: '',
-    budget: '',
-    notes: ''
-  });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [leadsData] = useState(mockLeadsData);
+  const [filteredData, setFilteredData] = useState(mockLeadsData);
 
-  const [isLoading, setIsLoading] = useState(false);
+  // Filter data based on search and status
+  React.useEffect(() => {
+    let filtered = leadsData;
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
+    // Apply search filter
+    if (searchTerm) {
+      filtered = filtered.filter(lead =>
+        lead.leadName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        lead.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        lead.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        lead.phone.includes(searchTerm)
+      );
+    }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    
-    try {
-      // Here you would integrate with your backend API
-      console.log('Adding new business:', formData);
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Reset form after successful submission
-      setFormData({
-        businessName: '',
-        contactPerson: '',
-        email: '',
-        phone: '',
-        industry: '',
-        location: '',
-        website: '',
-        companySize: '',
-        budget: '',
-        notes: ''
-      });
-      
-      alert('Business added successfully!');
-    } catch (error) {
-      console.error('Error adding business:', error);
-      alert('Error adding business. Please try again.');
-    } finally {
-      setIsLoading(false);
+    // Apply status filter
+    if (statusFilter !== 'All') {
+      filtered = filtered.filter(lead => lead.status === statusFilter);
+    }
+
+    setFilteredData(filtered);
+  }, [searchTerm, statusFilter, leadsData]);
+
+  const getStatusBadgeColor = (status: string) => {
+    switch (status) {
+      case 'New':
+        return 'bg-blue-400/20 text-blue-400 border border-blue-400/30';
+      case 'Contacted':
+        return 'bg-yellow-400/20 text-yellow-400 border border-yellow-400/30';
+      case 'Qualified':
+        return 'bg-green-400/20 text-green-400 border border-green-400/30';
+      case 'Proposal Sent':
+        return 'bg-purple-400/20 text-purple-400 border border-purple-400/30';
+      case 'Closed':
+        return 'bg-cream/20 text-cream border border-cream/30';
+      default:
+        return 'bg-gray-400/20 text-gray-400 border border-gray-400/30';
     }
   };
 
-  const handleCancel = () => {
-    setFormData({
-      businessName: '',
-      contactPerson: '',
-      email: '',
-      phone: '',
-      industry: '',
-      location: '',
-      website: '',
-      companySize: '',
-      budget: '',
-      notes: ''
-    });
-  };
 
   return (
     <SalesLayout 
       title="Sales Agent Dashboard"
-      subtitle="Add New Business Lead"
+      subtitle="Leads Management"
     >
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-black/40 border border-gray/40 rounded-2xl p-8 backdrop-blur-md">
-          <h2 className="text-2xl font-semibold text-cream/90 mb-8 text-center">Add New business</h2>
+      {/* Search and Filter Section */}
+      <div className="flex items-center gap-4 mb-6">
+        <div className="flex-1 relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cream/50" size={20} />
+          <input
+            type="text"
+            placeholder="Search leads..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream placeholder-cream/50 focus:outline-none focus:border-cream/50 transition-colors"
+          />
+        </div>
+        
+        <div className="relative">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="appearance-none bg-black/40 border border-gray/40 rounded-lg px-4 py-3 pr-10 text-cream focus:outline-none focus:border-cream/50 transition-colors cursor-pointer"
+          >
+            <option value="All">All Status</option>
+            <option value="New">New</option>
+            <option value="Contacted">Contacted</option>
+            <option value="Qualified">Qualified</option>
+            <option value="Proposal Sent">Proposal Sent</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <Filter className="absolute right-3 top-1/2 transform -translate-y-1/2 text-cream/50 pointer-events-none" size={16} />
+        </div>
+      </div>
+
+      {/* Leads Table */}
+      <div className="bg-black/40 border border-gray/40 rounded-2xl p-6 backdrop-blur-md">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-lg font-medium text-cream/90">Leads ({filteredData.length})</h3>
+          <div className="text-cream/60 text-sm">
+            Leads created from the main dashboard will appear here automatically
+          </div>
+        </div>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray/30">
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Lead Name</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Contact Person</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Email</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Phone</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Status</th>
+                <th className="text-left text-cream/70 text-sm font-medium pb-4">Date Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredData.map((lead) => (
+                <tr key={lead.id} className="border-b border-gray/20 hover:bg-gray/10 transition-colors">
+                  <td className="py-4 text-cream/90 font-medium">{lead.leadName}</td>
+                  <td className="py-4 text-cream/80">{lead.contactPerson}</td>
+                  <td className="py-4 text-cream/70">{lead.email}</td>
+                  <td className="py-4 text-cream/70">{lead.phone}</td>
+                  <td className="py-4">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusBadgeColor(lead.status)}`}>
+                      {lead.status}
+                    </span>
+                  </td>
+                  <td className="py-4 text-cream/70">{lead.dateCreated}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Row 1: Business Name and Contact Person */}
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <input
-                  type="text"
-                  name="businessName"
-                  value={formData.businessName}
-                  onChange={handleInputChange}
-                  placeholder="Business Name"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     placeholder-cream
-    /50 focus:outline-none focus:border-cream/50 transition-colors"
-                  required
-                />
-              </div>
-              <div>
-                <input
-                  type="text"
-                  name="contactPerson"
-                  value={formData.contactPerson}
-                  onChange={handleInputChange}
-                  placeholder="Contact Person"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     placeholder-cream
-    /50 focus:outline-none focus:border-cream/50 transition-colors"
-                  required
-                />
-              </div>
+          {filteredData.length === 0 && (
+            <div className="text-center py-8 text-cream/50">
+              No leads found matching your criteria.
             </div>
-
-            {/* Row 2: Email and Phone */}
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  placeholder="Email Address"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     placeholder-cream
-    /50 focus:outline-none focus:border-cream/50 transition-colors"
-                  required
-                />
-              </div>
-              <div>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleInputChange}
-                  placeholder="Phone Number"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     placeholder-cream
-    /50 focus:outline-none focus:border-cream/50 transition-colors"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Row 3: Website (Full Width) */}
-            <div>
-              <input
-                type="url"
-                name="website"
-                value={formData.website}
-                onChange={handleInputChange}
-                placeholder="Website URL"
-                className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
- placeholder-cream
-/50 focus:outline-none focus:border-crea/50 transition-colors"
-              />
-            </div>
-
-            {/* Row 4: Industry and Location */}
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <select
-                  name="industry"
-                  value={formData.industry}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     focus:outline-none focus:border-cream
-/50 transition-colors"
-                  required
-                >
-                  <option value="">Select Industry</option>
-                  <option value="Technology">Technology</option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Finance">Finance</option>
-                  <option value="Education">Education</option>
-                  <option value="E-commerce">E-commerce</option>
-                  <option value="Manufacturing">Manufacturing</option>
-                  <option value="Marketing">Marketing</option>
-                  <option value="Real Estate">Real Estate</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div>
-                <input
-                  type="text"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleInputChange}
-                  placeholder="Location"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     placeholder-cream
-    /50 focus:outline-none focus:border-cream/50 transition-colors"
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Row 5: Company Size, Budget, and Status */}
-            <div className="grid grid-cols-3 gap-6">
-              <div>
-                <select
-                  name="companySize"
-                  value={formData.companySize}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     focus:outline-none focus:border-cream
-/50 transition-colors"
-                  required
-                >
-                  <option value="">Company Size</option>
-                  <option value="1-10">1-10 employees</option>
-                  <option value="11-50">11-50 employees</option>
-                  <option value="51-200">51-200 employees</option>
-                  <option value="201-500">201-500 employees</option>
-                  <option value="500+">500+ employees</option>
-                </select>
-              </div>
-              <div>
-                <select
-                  name="budget"
-                  value={formData.budget}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     focus:outline-none focus:border-cream
-/50 transition-colors"
-                  required
-                >
-                  <option value="">Budget Range</option>
-                  <option value="Under $5K">Under $5K</option>
-                  <option value="$5K - $15K">$5K - $15K</option>
-                  <option value="$15K - $50K">$15K - $50K</option>
-                  <option value="$50K - $100K">$50K - $100K</option>
-                  <option value="$100K+">$100K+</option>
-                </select>
-              </div>
-              <div>
-                <select
-                  name="status"
-                  className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
-     focus:outline-none focus:border-cream
-/50 transition-colors"
-                  defaultValue="Lead"
-                >
-                  <option value="Lead">Lead</option>
-                  <option value="Prospect">Prospect</option>
-                  <option value="Active">Active</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Row 6: Notes (Full Width) */}
-            <div>
-              <textarea
-                name="notes"
-                value={formData.notes}
-                onChange={handleInputChange}
-                placeholder="Additional Notes"
-                rows={4}
-                className="w-full px-4 py-3 bg-black/40 border border-gray/40 rounded-lg text-cream
- placeholder-cream
-/50 focus:outline-none focus:border-crea/50 transition-colors resize-none"
-              />
-            </div>
-
-            {/* Action Buttons */}
-            <div className="flex justify-center gap-4 pt-6">
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="flex items-center gap-2 px-6 py-3 bg-gray-600/20 hover:bg-gray-600/30 text-gray-300 border border-gray-600/40 rounded-lg transition-all duration-200"
-              >
-                <X size={18} />
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="flex items-center gap-2 px-6 py-3
-        /20 hover:bg-cream
-        /30 text-cream
-         border border-cream
-        /40 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Save size={18} />
-                {isLoading ? 'Adding...' : 'Add Business'}
-              </button>
-            </div>
-          </form>
+          )}
         </div>
       </div>
     </SalesLayout>

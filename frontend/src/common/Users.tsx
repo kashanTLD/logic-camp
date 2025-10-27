@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, Plus, Edit, Trash2, ChevronDown } from "lucide-react";
 import LoadingSpinner from "./LoadingSpinner";
 import TableSkeleton from "./TableSkeleton";
+import AddEmployeeModal from "./AddEmployeeModal";
 
 // Employee interface based on User model
 interface Employee {
@@ -46,6 +47,7 @@ const Users: React.FC<UsersProps> = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState<string | null>(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   // Mock data - in real app this would come from API
   const [employees, setEmployees] = useState<Employee[]>([
@@ -136,7 +138,11 @@ const Users: React.FC<UsersProps> = ({
 
   // Handle actions
   const handleAddEmployee = () => {
-    navigate(`${basePath}/users/add`);
+    setIsAddModalOpen(true);
+  };
+
+  const handleEmployeeAdded = (newEmployee: Employee) => {
+    setEmployees(prev => [...prev, newEmployee]);
   };
 
   const handleEditEmployee = (id: string) => {
@@ -190,14 +196,14 @@ const Users: React.FC<UsersProps> = ({
       onProfileClick={handleProfileClick}
     >
       {/* Page Header */}
-      <div className="mb-6 flex justify-between items-center">
+      <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-parrot tracking-wide mb-2">All Employees</h1>
           <p className="text-cream/60">Manage your team members and their access</p>
         </div>
         <button
           onClick={handleAddEmployee}
-          className="bg-parrot hover:bg-parrot/80 text-black font-medium px-6 py-3 rounded-xl transition-all duration-200 flex items-center gap-2"
+          className="bg-parrot hover:bg-parrot/80 text-black font-medium px-6 py-3 rounded-xl transition-all duration-200 flex items-center gap-2 whitespace-nowrap"
         >
           <Plus size={18} />
           Add Employee
@@ -344,6 +350,13 @@ const Users: React.FC<UsersProps> = ({
           <p className="text-sm text-cream/70">Departments</p>
         </div>
       </div>
+
+      {/* Add Employee Modal */}
+      <AddEmployeeModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onEmployeeAdded={handleEmployeeAdded}
+      />
     </Layout>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import SupportLayout from "../SupportLayout";
-import { Search, Filter, Target, Calendar, DollarSign, CheckCircle, Clock } from "lucide-react";
+import { Search, Filter, Target, Calendar, CheckCircle, Clock } from "lucide-react";
 
 // Goal interface based on models
 interface Goal {
@@ -146,9 +146,7 @@ const SupportGoals: React.FC = () => {
   const stats = {
     totalGoals: mockSupportGoals.length,
     completedGoals: mockSupportGoals.filter(goal => goal.completed).length,
-    inProgressGoals: mockSupportGoals.filter(goal => !goal.completed).length,
-    totalRevenue: mockSupportGoals.reduce((sum, goal) => sum + goal.expected_revenue, 0),
-    completedRevenue: mockSupportGoals.filter(goal => goal.completed).reduce((sum, goal) => sum + goal.expected_revenue, 0)
+    inProgressGoals: mockSupportGoals.filter(goal => !goal.completed).length
   };
 
   // Get unique projects for filter
@@ -197,7 +195,7 @@ const SupportGoals: React.FC = () => {
         </div>
 
         {/* Statistics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-linear-to-br from-black/80 via-green/40 to-pink/20 border border-green/20 rounded-tl-3xl rounded-br-3xl rounded-tr-lg rounded-bl-lg p-4 text-center">
             <Target className="w-6 h-6 text-pink mx-auto mb-2" />
             <h3 className="text-lg font-semibold text-pink">{stats.totalGoals}</h3>
@@ -212,16 +210,6 @@ const SupportGoals: React.FC = () => {
             <Clock className="w-6 h-6 text-pink mx-auto mb-2" />
             <h3 className="text-lg font-semibold text-pink">{stats.inProgressGoals}</h3>
             <p className="text-cream/70 text-sm">In Progress</p>
-          </div>
-          <div className="bg-linear-to-br from-black/80 via-green/40 to-pink/20 border border-green/20 rounded-tl-3xl rounded-br-3xl rounded-tr-lg rounded-bl-lg p-4 text-center">
-            <DollarSign className="w-6 h-6 text-pink mx-auto mb-2" />
-            <h3 className="text-lg font-semibold text-pink">${stats.totalRevenue.toLocaleString()}</h3>
-            <p className="text-cream/70 text-sm">Total Revenue</p>
-          </div>
-          <div className="bg-linear-to-br from-black/80 via-green/40 to-pink/20 border border-green/20 rounded-tl-3xl rounded-br-3xl rounded-tr-lg rounded-bl-lg p-4 text-center">
-            <DollarSign className="w-6 h-6 text-pink mx-auto mb-2" />
-            <h3 className="text-lg font-semibold text-pink">${stats.completedRevenue.toLocaleString()}</h3>
-            <p className="text-cream/70 text-sm">Completed Revenue</p>
           </div>
         </div>
 
@@ -308,18 +296,6 @@ const SupportGoals: React.FC = () => {
 
               {/* Goal Description */}
               <p className="text-cream/70 text-sm mb-4 leading-relaxed">{goal.description}</p>
-
-              {/* Goal Details */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="bg-black/40 rounded-lg p-3">
-                  <p className="text-cream/60 text-xs mb-1">Expected Revenue</p>
-                  <p className="text-pink font-semibold">${goal.expected_revenue.toLocaleString()}</p>
-                </div>
-                <div className="bg-black/40 rounded-lg p-3">
-                  <p className="text-cream/60 text-xs mb-1">Project Amount</p>
-                  <p className="text-pink font-semibold">${goal.project_amount.toLocaleString()}</p>
-                </div>
-              </div>
 
               {/* Goal Footer */}
               <div className="flex items-center justify-between pt-4 border-t border-green/20">

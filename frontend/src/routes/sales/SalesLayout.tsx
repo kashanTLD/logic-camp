@@ -8,7 +8,6 @@ import {
   Users,
   MessageSquare,
   DollarSign,
-  FolderOpen,
   BarChart3
 } from 'lucide-react';
 
@@ -41,13 +40,7 @@ const SalesLayout: React.FC<SalesLayoutProps> = ({
       onClick: () => navigate('/sales/chat')
     },
     { 
-      label: "my directory", 
-      icon: <FolderOpen size={18} />, 
-      path: "/sales/directory",
-      onClick: () => navigate('/sales/directory')
-    },
-    { 
-      label: "+ add lead", 
+      label: "Leads", 
       icon: <Users size={18} />, 
       path: "/sales/leads/add",
       onClick: () => navigate('/sales/leads/add')

@@ -99,32 +99,8 @@ const mockSalesData = [
 const SalesMySales: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [salesData, setSalesData] = useState(mockSalesData);
+  const [salesData] = useState(mockSalesData);
   const [filteredData, setFilteredData] = useState(mockSalesData);
-  const [updatingStatus, setUpdatingStatus] = useState<number | null>(null);
-
-  // Handle status update
-  const handleStatusUpdate = async (saleId: number, newStatus: string) => {
-    setUpdatingStatus(saleId);
-    
-    try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Update the sales data
-      const updatedSalesData = salesData.map(sale =>
-        sale.id === saleId ? { ...sale, status: newStatus } : sale
-      );
-      setSalesData(updatedSalesData);
-      
-      console.log(`Updated sale ${saleId} status to ${newStatus}`);
-    } catch (error) {
-      console.error('Error updating status:', error);
-      alert('Failed to update status. Please try again.');
-    } finally {
-      setUpdatingStatus(null);
-    }
-  };
 
   // Filter data based on search and status
   React.useEffect(() => {
@@ -169,7 +145,6 @@ const SalesMySales: React.FC = () => {
     return sum + amount;
   }, 0);
 
-  const completedSales = filteredData.filter(sale => sale.status === 'Completed').length;
   const pendingSales = filteredData.filter(sale => sale.status === 'Pending').length;
 
   return (
@@ -178,14 +153,10 @@ const SalesMySales: React.FC = () => {
       subtitle="My Sales Performance"
     >
       {/* Summary Statistics */}
-      <div className="grid grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-3 gap-6 mb-8">
         <div className="bg-black/40 border border-cream/30 rounded-2xl p-6 backdrop-blur-md">
           <h3 className="text-cream text-2xl font-bold mb-1">${totalAmount.toLocaleString()}</h3>
           <p className="text-cream/70 text-sm">total sales</p>
-        </div>
-        <div className="bg-black/40 border border-blue-400/30 rounded-2xl p-6 backdrop-blur-md">
-          <h3 className="text-blue-400 text-2xl font-bold mb-1">{completedSales}</h3>
-          <p className="text-cream/70 text-sm">completed</p>
         </div>
         <div className="bg-black/40 border border-orange-400/30 rounded-2xl p-6 backdrop-blur-md">
           <h3 className="text-orange-400 text-2xl font-bold mb-1">{pendingSales}</h3>
@@ -193,7 +164,7 @@ const SalesMySales: React.FC = () => {
         </div>
         <div className="bg-black/40 border border-purple-400/30 rounded-2xl p-6 backdrop-blur-md">
           <h3 className="text-purple-400 text-2xl font-bold mb-1">{filteredData.length}</h3>
-          <p className="text-cream/70 text-sm">total records</p>
+          <p className="text-cream/70 text-sm">monthly sales</p>
         </div>
       </div>
 
@@ -240,7 +211,6 @@ const SalesMySales: React.FC = () => {
                 <th className="text-left text-cream/70 text-sm font-medium pb-4">amount</th>
                 <th className="text-left text-cream/70 text-sm font-medium pb-4">status</th>
                 <th className="text-left text-cream/70 text-sm font-medium pb-4">date</th>
-                <th className="text-left text-cream/70 text-sm font-medium pb-4">actions</th>
               </tr>
             </thead>
             <tbody>
@@ -256,26 +226,6 @@ const SalesMySales: React.FC = () => {
                     </span>
                   </td>
                   <td className="py-4 text-cream/70">{sale.date}</td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={sale.status}
-                        onChange={(e) => handleStatusUpdate(sale.id, e.target.value)}
-                        disabled={updatingStatus === sale.id}
-                        className="text-xs bg-black/40 border border-gray/40 rounded px-2 py-1 text-cream focus:outline-none focus:border-cream/50 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                      {updatingStatus === sale.id && (
-                        <div className="flex items-center">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cream"></div>
-                        </div>
-                      )}
-                    </div>
-                  </td>
                 </tr>
               ))}
             </tbody>
