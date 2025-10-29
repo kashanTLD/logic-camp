@@ -1,10 +1,8 @@
 import { Request, Response } from 'express';
 import User from '../models/User';
 import Customer from '../models/Customer';
-import Lead from '../models/Lead';
 import Project from '../models/Project';
 import Task from '../models/Task';
-import Goal from '../models/Goal';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -21,26 +19,20 @@ export const getDashboardOverview = async (req: AuthRequest, res: Response): Pro
     const [
       totalUsers,
       totalCustomers,
-      totalLeads,
       totalProjects,
       totalTasks,
-      totalGoals,
       activeUsers,
       activeCustomers,
-      newLeads,
       activeProjectCount,
       completedTasks,
       recentActivity
     ] = await Promise.all([
       User.countDocuments(),
       Customer.countDocuments(),
-      Lead.countDocuments(),
       Project.countDocuments(),
       Task.countDocuments(),
-      Goal.countDocuments(),
       User.countDocuments({ is_active: true }),
       Customer.countDocuments({ status: 'active' }),
-      Lead.countDocuments({ status: 'new' }),
       activeProjects.length,
       Task.countDocuments({ completed_at: { $exists: true, $ne: null } }),
       (ActivityLog as any).getRecentActivity(10)
@@ -52,10 +44,8 @@ export const getDashboardOverview = async (req: AuthRequest, res: Response): Pro
         overview: {
           users: { total: totalUsers, active: activeUsers },
           customers: { total: totalCustomers, active: activeCustomers },
-          leads: { total: totalLeads, new: newLeads },
           projects: { total: totalProjects, active: activeProjectCount },
           tasks: { total: totalTasks, completed: completedTasks },
-          goals: { total: totalGoals }
         },
         recent_activity: recentActivity
       }
@@ -125,33 +115,14 @@ export const getPerformanceMetrics = async (req: AuthRequest, res: Response): Pr
     const taskStats = await (Task as any).getTaskStats();
     const employeeWorkload = await (Task as any).getEmployeeWorkload();
     
-    const leadConversion = await Lead.aggregate([
-      {
-        $group: {
-          _id: null,
-          total_leads: { $sum: 1 },
-          converted_leads: {
-            $sum: { $cond: [{ $eq: ['$status', 'converted'] }, 1, 0] }
-          },
-          qualified_leads: {
-            $sum: { $cond: [{ $eq: ['$status', 'qualified'] }, 1, 0] }
-          }
-        }
-      },
-      {
-        $project: {
-          total_leads: 1,
-          converted_leads: 1,
-          qualified_leads: 1,
-          conversion_rate: {
-            $multiply: [{ $divide: ['$converted_leads', '$total_leads'] }, 100]
-          },
-          qualification_rate: {
-            $multiply: [{ $divide: ['$qualified_leads', '$total_leads'] }, 100]
-          }
-        }
-      }
-    ]);
+    // Lead model removed - skip lead conversion stats
+    const leadConversion = [{
+      total_leads: 0,
+      converted_leads: 0,
+      qualified_leads: 0,
+      conversion_rate: 0,
+      qualification_rate: 0
+    }];
 
     const projectCompletion = await Project.aggregate([
       {
@@ -250,11 +221,9 @@ export const getSystemHealth = async (req: AuthRequest, res: Response): Promise<
   try {
     const overdueTasks = await (Task as any).findOverdueTasks();
     const overdueProjects = await (Project as any).findOverdueProjects();
-    const highPriorityLeads = await (Lead as any).findHighPriorityLeads();
     
     const inactiveUsers = await User.countDocuments({ is_active: false });
     const unassignedTasks = await Task.countDocuments({ tech_employee_id: null });
-    const unassignedGoals = await Goal.countDocuments({ support_employee_id: null });
 
     const recentErrors = await ActivityLog.find({
       created_at: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
@@ -267,15 +236,12 @@ export const getSystemHealth = async (req: AuthRequest, res: Response): Promise<
         alerts: {
           overdue_tasks: overdueTasks.length,
           overdue_projects: overdueProjects.length,
-          high_priority_leads: highPriorityLeads.length,
           inactive_users: inactiveUsers,
           unassigned_tasks: unassignedTasks,
-          unassigned_goals: unassignedGoals
         },
         recent_issues: {
           overdue_tasks: overdueTasks.slice(0, 5),
           overdue_projects: overdueProjects.slice(0, 5),
-          high_priority_leads: highPriorityLeads.slice(0, 5),
           recent_errors: recentErrors
         }
       }

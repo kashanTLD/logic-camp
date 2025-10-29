@@ -4,16 +4,19 @@
 // Core Models
 export { default as User, IUser } from './User';
 export { default as Customer, ICustomer } from './Customer';
-export { default as Lead, ILead } from './Lead';
 export { default as Project, IProject } from './Project';
+export { default as Service, IService } from './Service';
 export { default as ProjectService, IProjectService } from './ProjectService';
-export { default as ProjectServiceMapping, IProjectServiceMapping } from './ProjectServiceMapping';
 
 // Task Management Models
-export { default as Goal, IGoal } from './Goal';
 export { default as Task, ITask } from './Task';
 
-// Status Management Models - Now using string enums directly in models
+// Service-Specific Models
+export { default as ProjectGoogleGuarantee, IProjectGoogleGuarantee } from './ProjectGoogleGuarantee';
+export { default as ProjectSeoService, IProjectSeoService } from './ProjectSeoService';
+export { default as ProjectSocialMedia, IProjectSocialMedia } from './ProjectSocialMedia';
+export { default as ProjectContentWriting, IProjectContentWriting } from './ProjectContentWriting';
+export { default as ProjectWebDevelopment, IProjectWebDevelopment } from './ProjectWebDevelopment';
 
 // File Management Models
 export { default as File, IFile } from './File';
@@ -46,11 +49,14 @@ export const initializeModels = async () => {
     await Promise.all([
       import('./User'),
       import('./Customer'),
-      import('./Lead'),
       import('./Project'),
+      import('./Service'),
       import('./ProjectService'),
-      import('./ProjectServiceMapping'),
-      import('./Goal'),
+      import('./ProjectGoogleGuarantee'),
+      import('./ProjectSeoService'),
+      import('./ProjectSocialMedia'),
+      import('./ProjectContentWriting'),
+      import('./ProjectWebDevelopment'),
       import('./Task'),
       import('./File'),
       import('./Upsell'),
@@ -75,8 +81,10 @@ export const validateModels = async () => {
   logger.dbDebug('Validating model schemas...');
   
   const models = [
-    'User', 'Customer', 'Lead', 'Project', 'ProjectService', 'ProjectServiceMapping',
-    'Goal', 'Task',
+    'User', 'Customer', 'Project', 'Service', 'ProjectService',
+    'ProjectGoogleGuarantee', 'ProjectSeoService', 'ProjectSocialMedia', 
+    'ProjectContentWriting', 'ProjectWebDevelopment',
+    'Task',
     'File', 'Upsell',
     'Message', 'MessageAttachment', 'Notification', 'NotificationType',
     'BusinessDirectory', 'ActivityLog'

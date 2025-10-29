@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import Customer from '../models/Customer';
 import Project from '../models/Project';
-import Lead from '../models/Lead';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -67,13 +66,6 @@ export const getCustomerById = async (req: AuthRequest, res: Response): Promise<
       .populate('manager_id', 'name email')
       .populate('support_id', 'name email');
 
-    const leads = await Lead.find({ 
-      $or: [
-        { email: customer.email },
-        { customer_name: customer.name }
-      ]
-    }).populate('agent_id', 'name email');
-
     await (ActivityLog as any).createLog(
       req.user._id,
       customer._id,
@@ -85,8 +77,7 @@ export const getCustomerById = async (req: AuthRequest, res: Response): Promise<
       success: true,
       data: {
         customer,
-        projects,
-        leads
+        projects
       }
     });
   } catch (error: any) {

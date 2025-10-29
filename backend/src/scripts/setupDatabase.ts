@@ -15,10 +15,13 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDatabase, getDatabaseStats, disconnectDatabase } from '../config/database';
 import { 
-  User, Customer, Lead, Project, ProjectService, Goal, Task, 
+  User, Customer, Project, Service, ProjectService, 
+  ProjectGoogleGuarantee, ProjectSeoService, ProjectSocialMedia,
+  ProjectContentWriting, ProjectWebDevelopment, Task, 
   File, Upsell, Message, MessageAttachment,
   Notification, NotificationType, BusinessDirectory, ActivityLog
 } from '../models';
+import { hashPassword } from '../utils/passwordUtils';
 
 // Load environment variables
 dotenv.config();
@@ -113,7 +116,9 @@ async function validateSchemas(): Promise<void> {
   console.log('🔍 Validating schemas...');
   
   const models = [
-    User, Customer, Lead, Project, ProjectService, Goal, Task,
+    User, Customer, Project, Service, ProjectService,
+    ProjectGoogleGuarantee, ProjectSeoService, ProjectSocialMedia,
+    ProjectContentWriting, ProjectWebDevelopment, Task,
     File, Upsell, Message, MessageAttachment,
     Notification, NotificationType, BusinessDirectory, ActivityLog
   ];
@@ -134,7 +139,9 @@ async function createAllIndexes(): Promise<void> {
   console.log('🔧 Creating indexes...');
   
   const models = [
-    User, Customer, Lead, Project, ProjectService, Goal, Task,
+    User, Customer, Project, Service, ProjectService,
+    ProjectGoogleGuarantee, ProjectSeoService, ProjectSocialMedia,
+    ProjectContentWriting, ProjectWebDevelopment, Task,
     File, Upsell, Message, MessageAttachment,
     Notification, NotificationType, BusinessDirectory, ActivityLog
   ];
@@ -160,12 +167,14 @@ async function seedSampleData(): Promise<void> {
     console.log('✅ Notification types seeded');
     
     // Create sample admin user
+    const adminPassword = await hashPassword('admin123');
     const adminUser = await User.findOneAndUpdate(
       { email: 'admin@logiccamp.com' },
       {
         email: 'admin@logiccamp.com',
         role: 'admin',
         name: 'System Administrator',
+        password: adminPassword,
         phone_number: '+1-555-0100',
         department: 'IT',
         designation: 'System Admin',
@@ -176,12 +185,14 @@ async function seedSampleData(): Promise<void> {
     console.log('✅ Admin user created');
     
     // Create sample sales user
+    const salesPassword = await hashPassword('sales123');
     const salesUser = await User.findOneAndUpdate(
       { email: 'sales@logiccamp.com' },
       {
         email: 'sales@logiccamp.com',
         role: 'sales',
         name: 'Sales Manager',
+        password: salesPassword,
         phone_number: '+1-555-0200',
         department: 'Sales',
         designation: 'Sales Manager',
@@ -192,12 +203,14 @@ async function seedSampleData(): Promise<void> {
     console.log('✅ Sales user created');
     
     // Create sample tech user
+    const techPassword = await hashPassword('tech123');
     const techUser = await User.findOneAndUpdate(
       { email: 'tech@logiccamp.com' },
       {
         email: 'tech@logiccamp.com',
         role: 'tech',
         name: 'Technical Lead',
+        password: techPassword,
         phone_number: '+1-555-0300',
         department: 'Engineering',
         designation: 'Tech Lead',
@@ -208,12 +221,14 @@ async function seedSampleData(): Promise<void> {
     console.log('✅ Tech user created');
     
     // Create sample support user
+    const supportPassword = await hashPassword('support123');
     const supportUser = await User.findOneAndUpdate(
       { email: 'support@logiccamp.com' },
       {
         email: 'support@logiccamp.com',
         role: 'support',
         name: 'Support Specialist',
+        password: supportPassword,
         phone_number: '+1-555-0400',
         department: 'Support',
         designation: 'Support Specialist',
@@ -238,24 +253,7 @@ async function seedSampleData(): Promise<void> {
     );
     console.log('✅ Sample customer created');
     
-    // Create sample lead
-    await Lead.findOneAndUpdate(
-      { email: 'lead@prospect.com' },
-      {
-        agent_id: salesUser._id,
-        customer_name: 'Jane Smith',
-        company_name: 'Prospect Inc',
-        email: 'lead@prospect.com',
-        phone_number: '+1-555-2000',
-        status: 'new',
-        priority: 'high',
-        source: 'website',
-        services: ['Web Development', 'SEO'],
-        comments: 'Interested in our web development services'
-      },
-      { upsert: true, new: true }
-    );
-    console.log('✅ Sample lead created');
+    // Lead model removed - skip sample lead creation
     
     // Create sample project (without status field)
     const sampleProject = await Project.findOneAndUpdate(
@@ -369,9 +367,14 @@ async function displayDatabaseStats(): Promise<void> {
     const models = [
       { name: 'Users', model: User },
       { name: 'Customers', model: Customer },
-      { name: 'Leads', model: Lead },
       { name: 'Projects', model: Project },
-      { name: 'Goals', model: Goal },
+      { name: 'Services', model: Service },
+      { name: 'Project Services', model: ProjectService },
+      { name: 'Google Guarantee', model: ProjectGoogleGuarantee },
+      { name: 'SEO Services', model: ProjectSeoService },
+      { name: 'Social Media', model: ProjectSocialMedia },
+      { name: 'Content Writing', model: ProjectContentWriting },
+      { name: 'Web Development', model: ProjectWebDevelopment },
       { name: 'Tasks', model: Task },
       { name: 'Files', model: File },
       { name: 'Messages', model: Message },
@@ -383,12 +386,12 @@ async function displayDatabaseStats(): Promise<void> {
     console.log('\n📋 Collection Document Counts:');
     console.log('===============================');
     
-    for (const { name, model } of models) {
+    for (const modelInfo of models) {
       try {
-        const count = await model.countDocuments();
-        console.log(`${name}: ${count} documents`);
+        const count = await (modelInfo.model as any).countDocuments();
+        console.log(`${modelInfo.name}: ${count} documents`);
       } catch (error) {
-        console.log(`${name}: Error counting documents`);
+        console.log(`${modelInfo.name}: Error counting documents`);
       }
     }
     

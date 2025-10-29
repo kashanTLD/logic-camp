@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import Task from '../models/Task';
 import Project from '../models/Project';
-import Goal from '../models/Goal';
 import User from '../models/User';
 import ActivityLog from '../models/ActivityLog';
 
@@ -18,7 +17,6 @@ export const getTasks = async (req: AuthRequest, res: Response): Promise<void> =
     const search = req.query.search as string;
     const status = req.query.status as string;
     const projectId = req.query.project_id as string;
-    const goalId = req.query.goal_id as string;
     const techEmployeeId = req.query.tech_employee_id as string;
 
     const filter: any = {};
@@ -30,12 +28,10 @@ export const getTasks = async (req: AuthRequest, res: Response): Promise<void> =
     }
     if (status) filter.status = status;
     if (projectId) filter.project_id = projectId;
-    if (goalId) filter.goal_id = goalId;
     if (techEmployeeId) filter.tech_employee_id = techEmployeeId;
 
     const tasks = await Task.find(filter)
       .populate('project_id', 'name customer_id')
-      .populate('goal_id', 'title')
       .populate('tech_employee_id', 'name email role')
       .skip(skip)
       .limit(limit)
@@ -64,7 +60,6 @@ export const getTaskById = async (req: AuthRequest, res: Response): Promise<void
   try {
     const task = await Task.findById(req.params.id)
       .populate('project_id')
-      .populate('goal_id')
       .populate('tech_employee_id', 'name email role department');
 
     if (!task) {
@@ -92,7 +87,6 @@ export const createTask = async (req: AuthRequest, res: Response): Promise<void>
   try {
     const {
       project_id,
-      goal_id,
       tech_employee_id,
       title,
       description,
@@ -103,7 +97,6 @@ export const createTask = async (req: AuthRequest, res: Response): Promise<void>
 
     const task = new Task({
       project_id,
-      goal_id,
       tech_employee_id,
       title,
       description,
@@ -125,7 +118,6 @@ export const createTask = async (req: AuthRequest, res: Response): Promise<void>
 
     const populatedTask = await Task.findById(task._id)
       .populate('project_id', 'name')
-      .populate('goal_id', 'title')
       .populate('tech_employee_id', 'name email');
 
     res.status(201).json({
@@ -151,7 +143,6 @@ export const updateTask = async (req: AuthRequest, res: Response): Promise<void>
       req.body,
       { new: true, runValidators: true }
     ).populate('project_id', 'name')
-     .populate('goal_id', 'title')
      .populate('tech_employee_id', 'name email');
 
     await (ActivityLog as any).createLog(
@@ -253,8 +244,7 @@ export const assignTask = async (req: AuthRequest, res: Response): Promise<void>
       { tech_employee_id },
       { new: true, runValidators: true }
     ).populate('tech_employee_id', 'name email')
-     .populate('project_id', 'name')
-     .populate('goal_id', 'title');
+     .populate('project_id', 'name');
 
     await (ActivityLog as any).createLog(
       req.user._id,
@@ -351,8 +341,7 @@ export const getOverdueTasks = async (req: AuthRequest, res: Response): Promise<
   try {
     const tasks = await (Task as any).findOverdueTasks()
       .populate('project_id', 'name customer_id')
-      .populate('tech_employee_id', 'name email')
-      .populate('goal_id', 'title');
+      .populate('tech_employee_id', 'name email');
 
     res.json({
       success: true,

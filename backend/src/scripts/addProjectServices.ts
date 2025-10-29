@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import Service from '../models/Service';
 import ProjectService from '../models/ProjectService';
 
 // Simple script to add default project services
@@ -62,11 +63,11 @@ const addProjectServices = async () => {
     }
 
     // Show all services in database
-    const allServices = await ProjectService.find({ is_active: true }).sort({ service_name: 1 });
+    const allServices = await Service.find({ is_active: true }).sort({ name: 1 });
     console.log(`\n📊 Total services in database: ${allServices.length}`);
     console.log('\n📋 All services:');
     allServices.forEach((service, index) => {
-      console.log(`${index + 1}. ${service.service_name}`);
+      console.log(`${index + 1}. ${service.name}`);
     });
 
     console.log('\n🎉 Project services setup completed!');

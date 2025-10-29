@@ -1,177 +1,118 @@
-interface ApiResponse<T = any> {
-  success: boolean;
-  data?: T;
-  message?: string;
-}
+import HttpClient from '../utils/httpClient';
 
-interface ApiError {
-  success: false;
-  message: string;
-  status?: number;
-}
+// API configuration
+const API_BASE_URL = (globalThis as any).process?.env?.REACT_APP_API_URL || 'http://localhost:3000/api';
 
-class ApiClient {
-  private baseURL: string;
-  private defaultHeaders: HeadersInit;
-  private isRefreshing: boolean = false;
-  private refreshPromise: Promise<string | null> | null = null;
+// Create HTTP client instance
+let httpClient: HttpClient;
 
-  constructor() {
-    this.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-    this.defaultHeaders = {
-      'Content-Type': 'application/json',
-    };
+// Initialize API client (simplified without authentication)
+export const initializeAPI = () => {
+  httpClient = new HttpClient(API_BASE_URL);
+  return httpClient;
+};
+
+// Get the HTTP client instance
+export const getAPIClient = (): HttpClient => {
+  if (!httpClient) {
+    // Auto-initialize if not already done
+    initializeAPI();
   }
+  return httpClient;
+};
 
-  private getAuthToken(): string | null {
-    return localStorage.getItem('accessToken');
-  }
+// Dashboard API
+export const dashboardAPI = {
+  getOverview: (): Promise<any> =>
+    httpClient.get('/admin/dashboard/overview'),
 
-  private getRefreshToken(): string | null {
-    return localStorage.getItem('refreshToken');
-  }
+  getTeamData: (): Promise<any> =>
+    httpClient.get('/admin/dashboard/team'),
+};
 
-  private async refreshAccessToken(): Promise<string | null> {
-    if (this.isRefreshing && this.refreshPromise) {
-      return this.refreshPromise;
-    }
-
-    this.isRefreshing = true;
-    this.refreshPromise = this._performTokenRefresh();
+// Users API
+export const usersAPI = {
+  getUsers: (params?: { page?: number; limit?: number; search?: string; role?: string }): Promise<any> => {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.role) queryParams.append('role', params.role);
     
-    try {
-      const newToken = await this.refreshPromise;
-      return newToken;
-    } finally {
-      this.isRefreshing = false;
-      this.refreshPromise = null;
-    }
-  }
+    const queryString = queryParams.toString();
+    return httpClient.get(`/admin/users${queryString ? `?${queryString}` : ''}`);
+  },
 
-  private async _performTokenRefresh(): Promise<string | null> {
-    const refreshToken = this.getRefreshToken();
-    if (!refreshToken) {
-      this.clearAuthData();
-      return null;
-    }
+  getUserById: (id: string): Promise<any> =>
+    httpClient.get(`/admin/users/${id}`),
 
-    try {
-      const response = await fetch(`${this.baseURL}/auth/refresh`, {
-        method: 'POST',
-        headers: this.defaultHeaders,
-        body: JSON.stringify({ refreshToken })
-      });
+  createUser: (userData: any): Promise<any> =>
+    httpClient.post('/admin/users', userData),
 
-      if (!response.ok) {
-        throw new Error('Token refresh failed');
-      }
+  updateUser: (id: string, userData: any): Promise<any> =>
+    httpClient.put(`/admin/users/${id}`, userData),
 
-      const data = await response.json();
-      if (data.success && data.data?.accessToken) {
-        localStorage.setItem('accessToken', data.data.accessToken);
-        return data.data.accessToken;
-      }
+  deleteUser: (id: string): Promise<any> =>
+    httpClient.delete(`/admin/users/${id}`),
+};
 
-      throw new Error('Invalid refresh response');
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-      this.clearAuthData();
-      return null;
-    }
-  }
-
-  private clearAuthData(): void {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('user');
+// Projects API
+export const projectsAPI = {
+  getProjects: (params?: { page?: number; limit?: number; search?: string; status?: string }): Promise<any> => {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+    if (params?.status) queryParams.append('status', params.status);
     
-    // Redirect to appropriate login page based on current path
-    const currentPath = window.location.pathname;
-    if (currentPath.startsWith('/tech')) {
-      window.location.href = '/tech/login';
-    } else if (currentPath.startsWith('/support')) {
-      window.location.href = '/support/login';
-    } else if (currentPath.startsWith('/sales')) {
-      window.location.href = '/sales/login';
-    } else {
-      window.location.href = '/admin/login';
-    }
-  }
+    const queryString = queryParams.toString();
+    return httpClient.get(`/admin/projects${queryString ? `?${queryString}` : ''}`);
+  },
 
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {},
-    isRetry: boolean = false
-  ): Promise<ApiResponse<T>> {
-    const url = `${this.baseURL}${endpoint}`;
-    const token = this.getAuthToken();
+  getProjectById: (id: string): Promise<any> =>
+    httpClient.get(`/admin/projects/${id}`),
 
-    const config: RequestInit = {
-      ...options,
-      headers: {
-        ...this.defaultHeaders,
-        ...(token && { Authorization: `Bearer ${token}` }),
-        ...options.headers,
-      },
-    };
+  createProject: (projectData: any): Promise<any> =>
+    httpClient.post('/admin/projects', projectData),
 
-    try {
-      const response = await fetch(url, config);
-      const data = await response.json();
+  updateProject: (id: string, projectData: any): Promise<any> =>
+    httpClient.put(`/admin/projects/${id}`, projectData),
 
-      if (!response.ok) {
-        // If 401 and not already a retry, try to refresh token
-        if (response.status === 401 && !isRetry && endpoint !== '/auth/refresh') {
-          const newToken = await this.refreshAccessToken();
-          if (newToken) {
-            // Retry the request with new token
-            return this.request<T>(endpoint, options, true);
-          }
-        }
+  deleteProject: (id: string): Promise<any> =>
+    httpClient.delete(`/admin/projects/${id}`),
+};
 
-        throw {
-          success: false,
-          message: data.message || `HTTP ${response.status}: ${response.statusText}`,
-          status: response.status,
-        } as ApiError;
-      }
+// Customers API
+export const customersAPI = {
+  getCustomers: (params?: { page?: number; limit?: number; search?: string }): Promise<any> => {
+    const queryParams = new URLSearchParams();
+    if (params?.page) queryParams.append('page', params.page.toString());
+    if (params?.limit) queryParams.append('limit', params.limit.toString());
+    if (params?.search) queryParams.append('search', params.search);
+    
+    const queryString = queryParams.toString();
+    return httpClient.get(`/admin/customers${queryString ? `?${queryString}` : ''}`);
+  },
 
-      return data as ApiResponse<T>;
-    } catch (error: any) {
-      if (error.success === false) {
-        throw error;
-      }
-      
-      throw {
-        success: false,
-        message: error.message || 'Network error occurred',
-        status: 0,
-      } as ApiError;
-    }
-  }
+  getCustomerById: (id: string): Promise<any> =>
+    httpClient.get(`/admin/customers/${id}`),
 
-  async get<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'GET' });
-  }
+  createCustomer: (customerData: any): Promise<any> =>
+    httpClient.post('/admin/customers', customerData),
 
-  async post<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, {
-      method: 'POST',
-      body: data ? JSON.stringify(data) : undefined,
-    });
-  }
+  updateCustomer: (id: string, customerData: any): Promise<any> =>
+    httpClient.put(`/admin/customers/${id}`, customerData),
 
-  async put<T>(endpoint: string, data?: any): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, {
-      method: 'PUT',
-      body: data ? JSON.stringify(data) : undefined,
-    });
-  }
+  deleteCustomer: (id: string): Promise<any> =>
+    httpClient.delete(`/admin/customers/${id}`),
+};
 
-  async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
-  }
-}
+// Export the HTTP client for direct use if needed
+export { httpClient };
 
-export const apiClient = new ApiClient();
-export type { ApiResponse, ApiError };
+export default {
+  dashboardAPI,
+  usersAPI,
+  projectsAPI,
+  customersAPI,
+};

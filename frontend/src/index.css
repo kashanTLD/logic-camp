@@ -3,10 +3,11 @@
 
 
 @theme {
-  --color-black: #142030;
-  --color-green: #203644;
-  --color-cream: #E9D8C8;
-  --color-pink: #8E315F;
+  --color-aqua: #00CEAF ;
+  --color-red: #C60000;
+  --color-purple: #C80A78;
+  --color-grey: #353535;
+  --color-blue: #084FC0;
   --font-Poppins: "Poppins";
 }
 

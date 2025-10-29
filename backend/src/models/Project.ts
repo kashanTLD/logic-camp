@@ -1,5 +1,4 @@
 import mongoose, { Schema, Document } from 'mongoose';
-import { IGoal } from './Goal';
 
 interface IProjectComment {
   sender_id: string,
@@ -14,8 +13,6 @@ export interface IProject extends Document {
   name: string;
   description?: string;
   status: 'planning' | 'todo' | 'in_progress' | 'review' | 'completed' | 'cancelled';
-  // Services managed through ProjectServiceMapping junction table
-  goals?: IGoal[];
   total_amount?: number;
   sale_price?: number;
   monthly_recurring_amount?: number;
@@ -74,10 +71,6 @@ const ProjectSchema: Schema = new Schema({
   },
   // Services are managed through ProjectService junction table
   // services: [{ type: Schema.Types.ObjectId, ref: 'Service' }],
-  goals: [{
-    type: Schema.Types.ObjectId,
-    ref: 'Goal'
-  }],
   total_amount: {
     type: Number,
     min: [0, 'Total amount cannot be negative'],
@@ -217,12 +210,8 @@ ProjectSchema.methods.calculateProgress = async function() {
 
 ProjectSchema.methods.getProjectTeam = async function() {
   const Task = mongoose.model('Task');
-  const Goal = mongoose.model('Goal');
   
-  const [tasks, goals] = await Promise.all([
-    Task.find({ project_id: this._id }).populate('tech_employee_id', 'name email role'),
-    Goal.find({ project_id: this._id }).populate('support_employee_id', 'name email role')
-  ]);
+  const tasks = await Task.find({ project_id: this._id }).populate('tech_employee_id', 'name email role');
   
   const teamMembers = new Set();
   
@@ -233,13 +222,6 @@ ProjectSchema.methods.getProjectTeam = async function() {
   tasks.forEach(task => {
     if (task.tech_employee_id) {
       teamMembers.add(task.tech_employee_id._id.toString());
-    }
-  });
-  
-  // Add support employees from goals
-  goals.forEach(goal => {
-    if (goal.support_employee_id) {
-      teamMembers.add(goal.support_employee_id._id.toString());
     }
   });
   

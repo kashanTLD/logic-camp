@@ -7,7 +7,6 @@ message:string
 // Task interface
 export interface ITask extends Document {
   project_id: mongoose.Types.ObjectId;
-  goal_id?: mongoose.Types.ObjectId;
   tech_employee_id?: mongoose.Types.ObjectId;
   title: string;
   description?: string;
@@ -26,11 +25,6 @@ const TaskSchema: Schema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'Project',
     required: [true, 'Project ID is required'],
-    index: true
-  },
-  goal_id: {
-    type: Schema.Types.ObjectId,
-    ref: 'Goal',
     index: true
   },
   tech_employee_id: {
@@ -112,7 +106,6 @@ const TaskSchema: Schema = new Schema({
 
 // Compound indexes for performance optimization
 TaskSchema.index({ project_id: 1, status: 1 });
-TaskSchema.index({ goal_id: 1, status: 1 });
 TaskSchema.index({ tech_employee_id: 1, status: 1 });
 TaskSchema.index({ status: 1, created_at: -1 });
 TaskSchema.index({ completed_at: -1 });
@@ -166,20 +159,14 @@ TaskSchema.methods.addTimeEntry = function(hours: number) {
 // Static methods
 TaskSchema.statics.findByProject = function(projectId: string) {
   return this.find({ project_id: projectId })
-    .populate('tech_employee_id', 'name email role')
-    .populate('goal_id', 'title');
+    .populate('tech_employee_id', 'name email role');
 };
 
 TaskSchema.statics.findByEmployee = function(employeeId: string) {
   return this.find({ tech_employee_id: employeeId })
-    .populate('project_id', 'name status')
-    .populate('goal_id', 'title');
+    .populate('project_id', 'name status');
 };
 
-TaskSchema.statics.findByGoal = function(goalId: string) {
-  return this.find({ goal_id: goalId })
-    .populate('tech_employee_id', 'name email role');
-};
 
 TaskSchema.statics.findOverdueTasks = function() {
   // Tasks that are not completed and have been in progress for more than estimated time

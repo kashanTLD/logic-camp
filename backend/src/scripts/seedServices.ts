@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { connectDatabase, disconnectDatabase } from '../config/database';
+import Service from '../models/Service';
 import ProjectService from '../models/ProjectService';
 
 const sampleServices = [
@@ -73,11 +74,11 @@ async function seedServices() {
     console.log(`📊 Total active services in database: ${totalServices}`);
 
     // List all services
-    const allServices = await ProjectService.find({ is_active: true }).sort({ service_name: 1 });
+    const allServices = await Service.find({ is_active: true }).sort({ name: 1 });
     console.log('\n📋 Active services in catalog:');
     allServices.forEach((service, index) => {
-      console.log(`${index + 1}. ${service.service_name}`);
-      console.log(`   Description: ${service.service_description}`);
+      console.log(`${index + 1}. ${service.name}`);
+      console.log(`   Description: ${service.description}`);
       console.log('');
     });
 

@@ -1,11 +1,10 @@
 import { Request, Response } from 'express';
 import Project from '../models/Project';
+import Service from '../models/Service';
 import ProjectService from '../models/ProjectService';
-import ProjectServiceMapping from '../models/ProjectServiceMapping';
 import Customer from '../models/Customer';
 import User from '../models/User';
 import Task from '../models/Task';
-import Goal from '../models/Goal';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -46,8 +45,8 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
     // Get services for each project from junction table
     const projectsWithServices = await Promise.all(
       projects.map(async (project) => {
-        const mappings = await (ProjectServiceMapping as any).findByProject(project._id);
-        const services = mappings.map((mapping: any) => mapping.service_id.service_name);
+        const mappings = await (ProjectService as any).findByProject(project._id);
+        const services = mappings.map((mapping: any) => mapping.service_id.name);
         return {
           ...project.toJSON(),
           services
@@ -79,8 +78,7 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
     const project = await Project.findById(req.params.id)
       .populate('customer_id')
       .populate('manager_id', 'name email role')
-      .populate('support_id', 'name email role')
-      .populate('goals');
+      .populate('support_id', 'name email role');
 
     if (!project) {
       res.status(404).json({ success: false, message: 'Project not found' });
@@ -88,8 +86,8 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
     }
 
     // Get services from junction table
-    const mappings = await (ProjectServiceMapping as any).findByProject(project._id);
-    const services = mappings.map((mapping: any) => mapping.service_id.service_name);
+    const mappings = await (ProjectService as any).findByProject(project._id);
+    const services = mappings.map((mapping: any) => mapping.service_id.name);
 
     const tasks = await Task.find({ project_id: project._id })
       .populate('tech_employee_id', 'name email role');
@@ -163,21 +161,21 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       for (const serviceName of services) {
         const trimmedName = serviceName.trim();
         
-        // Check if service exists in ProjectService catalog
-        let service = await (ProjectService as any).findByName(trimmedName);
+        // Check if service exists in Service catalog
+        let service = await (Service as any).findByName(trimmedName);
         
         // If service doesn't exist, create it in the catalog
         if (!service) {
-          service = new ProjectService({
-            service_name: trimmedName,
-            service_description: `${trimmedName} service`, // Default description
+          service = new Service({
+            name: trimmedName,
+            description: `${trimmedName} service`, // Default description
             is_active: true
           });
           await service.save();
         }
         
         // Create mapping between project and service
-        const mapping = new ProjectServiceMapping({
+        const mapping = new ProjectService({
           project_id: project._id,
           service_id: service._id
         });

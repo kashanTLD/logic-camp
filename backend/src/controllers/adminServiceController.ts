@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import ProjectService from '../models/ProjectService';
-import ProjectServiceMapping from '../models/ProjectServiceMapping';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -12,7 +11,7 @@ export const getProjectServices = async (req: AuthRequest, res: Response): Promi
     const { projectId } = req.params;
     
     // Get services for a specific project through junction table
-    const mappings = await ProjectServiceMapping.find({ project_id: projectId })
+    const mappings = await ProjectService.find({ project_id: projectId })
       .populate('service_id')
       .sort({ created_at: -1 });
 

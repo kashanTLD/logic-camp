@@ -3,7 +3,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 // User interface
 export interface IUser extends Document {
   email: string;
-  role: 'admin' | 'sales' | 'support' | 'tech' | 'manager';
+  role: 'admin' | 'sales' |  'closer' | 'support' | 'tech' | 'manager';
   name: string;
   password:string;
   phone_number?: string;
@@ -28,8 +28,8 @@ const UserSchema: Schema = new Schema({
   role: {
     type: String,
     enum: {
-      values: ['admin', 'sales', 'support', 'tech', 'manager'],
-      message: 'Role must be one of: admin, sales, support, tech, manager'
+      values: ['admin', 'sales', 'closer', 'support', 'tech', 'manager'],
+      message: 'Role must be one of: admin, sales, closer, support, tech, manager'
     },
     required: [true, 'Role is required'],
     index: true

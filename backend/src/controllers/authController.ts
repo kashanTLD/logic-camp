@@ -72,11 +72,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     console.log('Login successful for user:', user.email);
     res.json({
-      success: true,
-      data: {
-        user: user.toJSON(),
-        tokens: { accessToken, refreshToken }
-      }
+      user: user.toJSON(),
+      accessToken,
+      refreshToken
     });
   } catch (error: any) {
     console.error('Login error:', error);
@@ -86,8 +84,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
 export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
   res.json({
-    success: true,
-    data: { user: req.user.toJSON() }
+    user: req.user.toJSON()
   });
 };
 
@@ -117,12 +114,13 @@ export const refreshToken = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
-    // Generate new access token
+    // Generate new access token and refresh token
     const newAccessToken = generateAccessToken(user._id?.toString() || '', user.role);
+    const newRefreshToken = generateRefreshToken(user._id?.toString() || '');
 
     res.json({
-      success: true,
-      data: { accessToken: newAccessToken }
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken
     });
   } catch (error: any) {
     console.error('Token refresh error:', error);
