@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import StatCard from './StatCard';
+import { api } from '../../../../shared/api';
+import { Users, UserCircle2, FolderKanban, CheckSquare } from 'lucide-react';
 
 interface StatOverview {
   total: number;
@@ -21,10 +23,8 @@ const Stats: React.FC = () => {
   useEffect(() => {
     const fetchOverview = async () => {
       try {
-        const response = await fetch('http://localhost:3000/api/admin/dashboard/overview');
-        const data = await response.json();
-
-        if (data.success) {
+        const data = await api.get<any>('/admin/dashboard/overview');
+        if (data?.success) {
           setOverview(data.data.overview);
         } else {
           setError('Failed to load dashboard data');
@@ -50,25 +50,29 @@ const Stats: React.FC = () => {
         title="Users"
         total={overview.users.total}
         active={overview.users.active}
-        color="text-aqua"
+        color="aqua"
+        icon={<Users size={28} />}
       />
       <StatCard
         title="Customers"
         total={overview.customers.total}
         active={overview.customers.active}
-        color="text-purple"
+        color="purple"
+        icon={<UserCircle2 size={28} />}
       />
       <StatCard
         title="Projects"
         total={overview.projects.total}
         active={overview.projects.active}
-        color="text-aqua"
+        color="aqua"
+        icon={<FolderKanban size={28} />}
       />
       <StatCard
         title="Tasks"
         total={overview.tasks.total}
         active={overview.tasks.completed}
-        color="text-purple"
+        color="purple"
+        icon={<CheckSquare size={28} />}
       />
     </div>
   );

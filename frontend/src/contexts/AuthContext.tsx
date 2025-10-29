@@ -1,20 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { api } from '../shared/api';
 
 interface User {
   _id: string;
   email: string;
   name: string;
   role: string;
-}
-
-interface LoginResponse {
-  success?: boolean;
-  data?: {
-    user: User;
-    accessToken: string;
-    refreshToken?: string;
-  };
-  message?: string;
 }
 
 interface AuthContextType {
@@ -62,34 +53,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     console.log('Attempting login for:', email);
 
     try {
-      const response = await fetch('http://localhost:3000/api/admin/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-
-      console.log('Response status:', response.status);
-
-      const data: LoginResponse = await response.json();
-      console.log('Raw login response:', data);
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed');
-      }
-
-      // Normalize the response shape
-      const payload = data.data ?? (data as any);
+      const payload: any = await api.login(email, password);
+      console.log('Raw login response:', payload);
 
       if (!payload || !payload.user || !payload.accessToken) {
-        console.error('Invalid response structure:', data);
+        console.error('Invalid response structure:', payload);
         throw new Error('Invalid response from server');
       }
 
-      // Save tokens and user info
-      localStorage.setItem('accessToken', payload.accessToken);
-      if (payload.refreshToken) localStorage.setItem('refreshToken', payload.refreshToken);
       localStorage.setItem('user', JSON.stringify(payload.user));
-
       setUser(payload.user);
       console.log('User successfully logged in:', payload.user);
 
@@ -101,8 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     try {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
+      api.clearTokens();
       localStorage.removeItem('user');
       setUser(null);
       console.log('User logged out successfully');
