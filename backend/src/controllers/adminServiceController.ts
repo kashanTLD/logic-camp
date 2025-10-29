@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import ProjectService from '../models/ProjectService';
+import Service from '../models/Service';
 import ActivityLog from '../models/ActivityLog';
 
 interface AuthRequest extends Request {
@@ -22,23 +23,35 @@ export const getProjectServices = async (req: AuthRequest, res: Response): Promi
       data: { services }
     });
   } catch (error: any) {
+    console.error('POST /admin/services error', { message: error?.message, stack: error?.stack });
     res.status(400).json({ success: false, message: error.message });
   }
 };
 
 export const createProjectService = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    console.log('POST /admin/services', { user: req.user?._id, role: req.user?.role, body: req.body });
     const { service_name, service_description } = req.body;
 
     // Create or find service in central catalog
-    let service = await (ProjectService as any).findByName(service_name);
-    
+    let service = await (Service as any).findByName(service_name); // active only
+
     if (!service) {
-      service = new ProjectService({
-        service_name,
-        service_description
-      });
-      await service.save();
+      // Check if an inactive service with same name exists
+      const existingAny = await (Service as any).findOne({ name: new RegExp(`^${service_name}$`, 'i') });
+      if (existingAny) {
+        existingAny.is_active = true;
+        if (service_description) existingAny.description = service_description;
+        await existingAny.save();
+        service = existingAny;
+      } else {
+        service = new Service({
+          name: service_name,
+          description: service_description || `${service_name} service`,
+          is_active: true
+        });
+        await service.save();
+      }
     }
 
     await (ActivityLog as any).createLog(
@@ -123,8 +136,9 @@ export const deleteProjectService = async (req: AuthRequest, res: Response): Pro
 
 export const getAllServices = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
+    console.log('GET /admin/services', { user: req.user?._id, role: req.user?.role });
     // Get all active services from the catalog
-    const services = await (ProjectService as any).findActive();
+    const services = await (Service as any).findActive();
 
     res.json({
       success: true,
@@ -161,7 +175,7 @@ export const searchServices = async (req: AuthRequest, res: Response): Promise<v
       return;
     }
 
-    const services = await (ProjectService as any).findByService(name as string);
+    const services = await (Service as any).searchServices(name as string);
 
     res.json({
       success: true,

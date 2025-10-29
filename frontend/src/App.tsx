@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Login from './pages/auth/Login';
+import { Toaster } from 'sonner';
 
 // Layouts
 import AdminLayout from './layouts/AdminLayout';
@@ -12,6 +13,11 @@ import AdminLayout from './layouts/AdminLayout';
 
 // Pages
 import AdminDashboard from './pages/admin/Admin';
+import ProjectsPage from './pages/admin/components/projects/ProjectsPage';
+import AddProjectPage from './pages/admin/components/projects/AddProjectPage';
+import ServicesPage from './pages/admin/components/services/ServicesPage';
+import CustomersPage from './pages/admin/components/customers/CustomersPage';
+import EmployeesPage from './pages/admin/components/employees/EmployeesPage';
 // import ManagerDashboard from './pages/manager/Dashboard';
 // import SalesDashboard from './pages/sales/Dashboard';
 // import SupportDashboard from './pages/support/Dashboard';
@@ -87,6 +93,7 @@ const App: React.FC = () => {
   return (
     <AuthProvider>
       <Router>
+        <Toaster position="top-right" />
         <Routes>
           {/* Public Route */}
           <Route
@@ -109,10 +116,13 @@ const App: React.FC = () => {
           >
             <Route path="dashboard" element={<AdminDashboard />} />
             {/* Add more admin pages here */}
-            {/* <Route path="projects" element={<ProjectsPage />} /> */}
+            <Route path="projects" element={<ProjectsPage />} />
+            <Route path="projects/add-project" element={<AddProjectPage />} />
+            <Route path="services" element={<ServicesPage />} />
+            <Route path="customers" element={<CustomersPage />} />
+            <Route path="employees" element={<EmployeesPage />} />
           </Route>
 
-          
           {/* Default redirect */}
           <Route path="/" element={<Navigate to="/login" replace />} />
         </Routes>

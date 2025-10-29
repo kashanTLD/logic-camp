@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import Project from '../models/Project';
 import Service from '../models/Service';
 import ProjectService from '../models/ProjectService';
@@ -21,9 +22,8 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
     const status = req.query.status as string;
     const priority = req.query.priority as string;
     const managerId = req.query.manager_id as string;
+    const salesId = req.query.sales_id as string;
 
-    // For now, let's use a simpler approach without status filtering
-    // until we can properly implement the aggregation
     const filter: any = {};
     if (search) {
       filter.$or = [
@@ -31,13 +31,23 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
         { description: { $regex: search, $options: 'i' } }
       ];
     }
-    if (priority) filter.priority = priority;
-    if (managerId) filter.manager_id = managerId;
+    if (priority) filter.priority = status ? { $eq: priority } : priority; // keep simple equality
+    if (status) filter.status = { $eq: status };
+    if (managerId) try { filter.manager_id = new mongoose.Types.ObjectId(managerId); } catch { filter.manager_id = managerId; }
+    if (salesId) try { filter.sales_id = new mongoose.Types.ObjectId(salesId); } catch { filter.sales_id = salesId; }
+    if (req.query.customer_id) {
+      const cid = req.query.customer_id as string;
+      try { filter.customer_id = new mongoose.Types.ObjectId(cid); } catch { filter.customer_id = cid; }
+    }
+
+    console.log('GET /admin/projects query', req.query);
+    console.log('GET /admin/projects filter', JSON.stringify(filter));
 
     const projects = await Project.find(filter)
       .populate('customer_id', 'name company_name email')
       .populate('manager_id', 'name email role')
       .populate('support_id', 'name email role')
+      .populate('sales_id', 'name email role')
       .skip(skip)
       .limit(limit)
       .sort({ created_at: -1 });
@@ -55,6 +65,7 @@ export const getProjects = async (req: AuthRequest, res: Response): Promise<void
     );
 
     const total = await Project.countDocuments(filter);
+    console.log('GET /admin/projects result', { count: projects.length, total });
 
     res.json({
       success: true,
@@ -78,7 +89,8 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
     const project = await Project.findById(req.params.id)
       .populate('customer_id')
       .populate('manager_id', 'name email role')
-      .populate('support_id', 'name email role');
+      .populate('support_id', 'name email role')
+      .populate('sales_id', 'name email role');
 
     if (!project) {
       res.status(404).json({ success: false, message: 'Project not found' });
@@ -123,6 +135,7 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       customer_id,
       manager_id,
       support_id,
+      sales_id,
       name,
       description,
       status,
@@ -139,6 +152,7 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       customer_id,
       manager_id,
       support_id,
+      sales_id,
       name,
       description,
       total_amount,
@@ -195,7 +209,8 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
     const populatedProject = await Project.findById(project._id)
       .populate('customer_id', 'name company_name')
       .populate('manager_id', 'name email')
-      .populate('support_id', 'name email');
+      .populate('support_id', 'name email')
+      .populate('sales_id', 'name email');
 
     res.status(201).json({
       success: true,

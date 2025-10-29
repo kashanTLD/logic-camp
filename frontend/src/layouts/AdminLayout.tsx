@@ -10,6 +10,7 @@ const AdminLayout: React.FC = () => {
   const pathTitleMap: Record<string, string> = {
     '/admin/dashboard': 'Dashboard',
     '/admin/projects': 'Projects',
+    '/admin/services': 'Services',
     '/admin/employees': 'Employees',
     '/admin/business-directories': 'Business Directories',
     '/admin/sales': 'Sales',
@@ -23,6 +24,7 @@ const AdminLayout: React.FC = () => {
   const sidebarItems = [
     { id: 'dashboard', label: 'Dashboard', icon: 'home', href: '/admin/dashboard', isActive: title === 'Dashboard' },
     { id: 'projects', label: 'Projects', icon: 'folder', href: '/admin/projects', isActive: title === 'Projects' },
+    { id: 'services', label: 'Services', icon: 'settings', href: '/admin/services', isActive: title === 'Services' },
     { id: 'employee', label: 'Employees', icon: 'users', href: '/admin/employees', isActive: title === 'Employees' },
     { id: 'business-directories', label: 'Business Directories', icon: 'building', href: '/admin/business-directories', isActive: title === 'Business Directories' },
     { id: 'sales', label: 'Sales', icon: 'chart', href: '/admin/sales', isActive: title === 'Sales' },

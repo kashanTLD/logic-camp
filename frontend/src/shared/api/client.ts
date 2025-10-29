@@ -165,6 +165,29 @@ export class ApiClient {
     return data as T;
   }
 
+  async put<T = any>(path: string, body?: any, init: RequestInit = {}) {
+    const res = await this.fetch(path, {
+      ...init,
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const data = await this.parseJson(res);
+    if (!res.ok) throw this.buildError(res, data);
+    return data as T;
+  }
+
+  async delete<T = any>(path: string, init: RequestInit = {}) {
+    const res = await this.fetch(path, {
+      ...init,
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
+    });
+    const data = await this.parseJson(res);
+    if (!res.ok) throw this.buildError(res, data);
+    return data as T;
+  }
+
   async parseJson(res: Response) {
     const ct = res.headers.get('content-type') || '';
     if (ct.includes('application/json')) {

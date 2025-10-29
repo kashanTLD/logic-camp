@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../../../shared/api';
+import { api } from '../../../../../shared/api';
 import ProjectsTableHeader from './ProjectsTableHeader';
 import ProjectsTableRow from './ProjectsTableRow';
 import ProjectsTableSkeleton from './ProjectsTableSkeleton';

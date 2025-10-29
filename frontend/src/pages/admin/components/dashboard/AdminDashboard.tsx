@@ -1,5 +1,5 @@
 import Stats from "./Stats"
-import { ProjectsTable } from "../projectsTable";
+import { ProjectsTable } from "./projectsTable";
 
 const AdminDashboard = () => {
   return (

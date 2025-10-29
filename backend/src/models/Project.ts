@@ -10,6 +10,7 @@ export interface IProject extends Document {
   customer_id: mongoose.Types.ObjectId;
   manager: mongoose.Types.ObjectId;
   support: mongoose.Types.ObjectId;
+  sales_id: mongoose.Types.ObjectId;
   name: string;
   description?: string;
   status: 'planning' | 'todo' | 'in_progress' | 'review' | 'completed' | 'cancelled';
@@ -46,6 +47,12 @@ const ProjectSchema: Schema = new Schema({
     type: Schema.Types.ObjectId,
     ref: 'User',
     required: [true, 'Support employee ID is required'],
+    index: true
+  },
+  sales_id: {
+    type: Schema.Types.ObjectId,
+    ref: 'User',
+    required: [true, 'Sales employee ID is required'],
     index: true
   },
   name: {
