@@ -7,6 +7,7 @@ message:string
 // Task interface
 export interface ITask extends Document {
   project_id: mongoose.Types.ObjectId;
+  project_service_id: mongoose.Types.ObjectId;
   tech_employee_id?: mongoose.Types.ObjectId;
   title: string;
   description?: string;
@@ -26,6 +27,29 @@ const TaskSchema: Schema = new Schema({
     ref: 'Project',
     required: [true, 'Project ID is required'],
     index: true
+  },
+  project_service_id: {
+    type: Schema.Types.ObjectId,
+    ref: 'ProjectService',
+    required: [true, 'Project Service ID is required'],
+    index: true,
+    validate: {
+      validator: async function(v: mongoose.Types.ObjectId) {
+        const ProjectService = mongoose.model('ProjectService');
+        const mapping: any = await ProjectService.findById(v);
+        if (!mapping) return false;
+        // If project_id is set on the task, ensure it matches the mapping's project_id
+        // Note: project_id is derived in controller, this is an extra safety check
+        // @ts-ignore - access to this.project_id
+        if (this.project_id && mapping.project_id) {
+          // compare as strings
+          // @ts-ignore
+          return String(this.project_id) === String(mapping.project_id);
+        }
+        return true;
+      },
+      message: 'Invalid project_service_id or it does not belong to the specified project'
+    }
   },
   tech_employee_id: {
     type: Schema.Types.ObjectId,
@@ -106,6 +130,7 @@ const TaskSchema: Schema = new Schema({
 
 // Compound indexes for performance optimization
 TaskSchema.index({ project_id: 1, status: 1 });
+TaskSchema.index({ project_service_id: 1, status: 1 });
 TaskSchema.index({ tech_employee_id: 1, status: 1 });
 TaskSchema.index({ status: 1, created_at: -1 });
 TaskSchema.index({ completed_at: -1 });
@@ -159,7 +184,8 @@ TaskSchema.methods.addTimeEntry = function(hours: number) {
 // Static methods
 TaskSchema.statics.findByProject = function(projectId: string) {
   return this.find({ project_id: projectId })
-    .populate('tech_employee_id', 'name email role');
+    .populate('tech_employee_id', 'name email role')
+    .populate({ path: 'project_service_id', populate: { path: 'service_id', select: 'name' } });
 };
 
 TaskSchema.statics.findByEmployee = function(employeeId: string) {

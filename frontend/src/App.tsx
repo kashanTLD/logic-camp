@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import Login from './pages/auth/Login';
+import AdminLogin from './pages/admin/auth/AdminLogin';
 import { Toaster } from 'sonner';
 
 // Layouts
@@ -15,9 +15,11 @@ import AdminLayout from './layouts/AdminLayout';
 import AdminDashboard from './pages/admin/Admin';
 import ProjectsPage from './pages/admin/components/projects/ProjectsPage';
 import AddProjectPage from './pages/admin/components/projects/AddProjectPage';
+import ProjectDetailPage from './pages/admin/components/projects/ProjectDetailPage';
 import ServicesPage from './pages/admin/components/services/ServicesPage';
 import CustomersPage from './pages/admin/components/customers/CustomersPage';
 import EmployeesPage from './pages/admin/components/employees/EmployeesPage';
+import Home from './Home';
 // import ManagerDashboard from './pages/manager/Dashboard';
 // import SalesDashboard from './pages/sales/Dashboard';
 // import SupportDashboard from './pages/support/Dashboard';
@@ -40,7 +42,7 @@ const getDashboardPath = (role: string) => {
     case 'tech':
       return '/tech/dashboard';
     default:
-      return '/login';
+      return '/';
   }
 };
 
@@ -59,7 +61,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: strin
     );
   }
 
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/" replace />;
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     const dashboard = getDashboardPath(user.role);
@@ -97,10 +99,10 @@ const App: React.FC = () => {
         <Routes>
           {/* Public Route */}
           <Route
-            path="/login"
+            path="/admin/login"
             element={
               <PublicRoute>
-                <Login />
+                <AdminLogin />
               </PublicRoute>
             }
           />
@@ -118,13 +120,14 @@ const App: React.FC = () => {
             {/* Add more admin pages here */}
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/add-project" element={<AddProjectPage />} />
+            <Route path="projects/:id" element={<ProjectDetailPage />} />
             <Route path="services" element={<ServicesPage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="employees" element={<EmployeesPage />} />
           </Route>
 
           {/* Default redirect */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Home/>} />
         </Routes>
       </Router>
     </AuthProvider>

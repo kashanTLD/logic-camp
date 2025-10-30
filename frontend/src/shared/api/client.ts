@@ -177,6 +177,18 @@ export class ApiClient {
     return data as T;
   }
 
+  async patch<T = any>(path: string, body?: any, init: RequestInit = {}) {
+    const res = await this.fetch(path, {
+      ...init,
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const data = await this.parseJson(res);
+    if (!res.ok) throw this.buildError(res, data);
+    return data as T;
+  }
+
   async delete<T = any>(path: string, init: RequestInit = {}) {
     const res = await this.fetch(path, {
       ...init,

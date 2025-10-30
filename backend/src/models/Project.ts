@@ -155,7 +155,7 @@ const ProjectSchema: Schema = new Schema({
   project_comments: {
     type: String,
     maxlength: [2000, 'Project comments cannot exceed 2000 characters']
-  }
+  },
 }, {
   timestamps: { 
     createdAt: 'created_at', 
