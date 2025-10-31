@@ -7,6 +7,7 @@ import User from '../models/User';
 import Task from '../models/Task';
 import ActivityLog from '../models/ActivityLog';
 import Upsell from '../models/Upsell';
+import ProjectRecurring from '../models/ProjectRecurring';
 
 interface AuthRequest extends Request {
   user?: any;
@@ -163,6 +164,20 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
 
     const progress = await (project as any).calculateProgress?.();
 
+    // Compute total_amount dynamically on read using direct aggregations
+    const [upsellAgg] = await Upsell.aggregate([
+      { $match: { project_id: (project as any)._id, payment_status: 'paid' } },
+      { $group: { _id: null, total: { $sum: '$amount' } } }
+    ]);
+    const [recurringAgg] = await ProjectRecurring.aggregate([
+      { $match: { project_id: (project as any)._id } },
+      { $group: { _id: null, total: { $sum: '$amount' } } }
+    ]);
+    const sale = (project as any).sale_price || 0;
+    const paidUpsellTotal = (upsellAgg && upsellAgg.total) || 0;
+    const recurringTotal = (recurringAgg && recurringAgg.total) || 0;
+    const computed_total_amount = sale + paidUpsellTotal + recurringTotal;
+
     await (ActivityLog as any).createLog(
       req.user?._id,
       project._id,
@@ -173,7 +188,7 @@ export const getProjectById = async (req: AuthRequest, res: Response): Promise<v
     res.json({
       success: true,
       data: {
-        project: { ...project.toJSON(), services },
+        project: { ...project.toJSON(), services, total_amount: computed_total_amount },
         tasks,
         progress
       }
@@ -194,7 +209,6 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       description,
       status,
       services,
-      total_amount,
       sale_price,
       monthly_recurring_amount,
       monthly_recurring_date,
@@ -209,7 +223,6 @@ export const createProject = async (req: AuthRequest, res: Response): Promise<vo
       sales_id,
       name,
       description,
-      total_amount,
       sale_price,
       monthly_recurring_amount,
       monthly_recurring_date,
@@ -261,6 +274,11 @@ export const updateProject = async (req: AuthRequest, res: Response): Promise<vo
     if (!oldProject) {
       res.status(404).json({ success: false, message: 'Project not found' });
       return;
+    }
+
+    // Do not allow clients to set total_amount directly; compute on read instead
+    if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'total_amount')) {
+      delete (req.body as any).total_amount;
     }
 
     const project = await Project.findByIdAndUpdate(

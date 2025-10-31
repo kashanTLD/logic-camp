@@ -79,8 +79,7 @@ const AddProjectPage: React.FC = () => {
 
   const [priority, setPriority] = useState('medium');
   const [status, setStatus] = useState('planning');
-
-  const [totalAmount, setTotalAmount] = useState<string>('');
+  
   const [salePrice, setSalePrice] = useState<string>('');
   const [mrr, setMrr] = useState<string>('');
   const [mrrDate, setMrrDate] = useState<string>('');
@@ -142,10 +141,10 @@ const AddProjectPage: React.FC = () => {
       const d = new Date(endDate);
       if (Number.isNaN(d.getTime()) || d <= new Date()) return false;
     }
-    const money = [totalAmount, salePrice, mrr].filter(Boolean).map(Number);
+    const money = [salePrice, mrr].filter(Boolean).map(Number);
     if (money.some(v => isNaN(v) || v < 0)) return false;
     return true;
-  }, [name, customerId, managerId, supportId, salesId, mrrDate, endDate, totalAmount, salePrice, mrr]);
+  }, [name, customerId, managerId, supportId, salesId, mrrDate, endDate, salePrice, mrr]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +161,6 @@ const AddProjectPage: React.FC = () => {
         description,
         status,
         services,
-        total_amount: totalAmount ? Number(totalAmount) : undefined,
         sale_price: salePrice ? Number(salePrice) : undefined,
         monthly_recurring_amount: mrr ? Number(mrr) : undefined,
         monthly_recurring_date: mrrDate ? Number(mrrDate) : undefined,
@@ -258,11 +256,6 @@ const AddProjectPage: React.FC = () => {
           <div className="md:col-span-2">
             <label className="block text-white/70 text-sm mb-1">Services</label>
             <MultiSelect values={services} onChange={setServices} options={serviceOptions} />
-          </div>
-
-          <div>
-            <label className="block text-white/70 text-sm mb-1">Total Amount</label>
-            <Input type="number" step="0.01" value={totalAmount} onChange={(e) => setTotalAmount(e.target.value)} />
           </div>
           <div>
             <label className="block text-white/70 text-sm mb-1">Sale Price</label>
