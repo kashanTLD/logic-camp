@@ -6,7 +6,6 @@ import {
   updateProject,
   deleteProject,
   getProjectStats,
-  getProjectTeam,
   getProjectUpsells,
   getProjectServices,
   ensureProjectService,
@@ -31,7 +30,6 @@ router.use(authenticate, authorize(['admin']));
 router.get('/', getProjects);
 router.get('/stats', getProjectStats);
 router.get('/:id', getProjectById);
-router.get('/:id/team', getProjectTeam);
 router.get('/:id/recurrings', getProjectRecurrings);
 router.post('/:id/recurrings', createProjectRecurring);
 router.patch('/:id/recurrings/:recurringId', updateProjectRecurring);

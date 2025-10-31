@@ -8,7 +8,8 @@ import {
   getUserActivityStats,
   getRecentActivity,
   deleteActivityLog,
-  bulkDeleteActivityLogs
+  bulkDeleteActivityLogs,
+  purgeAllActivityLogs
 } from '../../controllers/adminActivityController';
 import { authenticate, authorize } from '../../middleware/auth';
 
@@ -21,6 +22,7 @@ router.use(authenticate, authorize(['admin']));
 router.get('/', getActivityLogs);
 router.get('/recent', getRecentActivity);
 router.get('/summary', getActivitySummary);
+router.delete('/', purgeAllActivityLogs);
 router.get('/:id', getActivityLogById);
 router.get('/entity/:entityType/:entityId', getEntityActivityLogs);
 router.get('/user/:userId', getUserActivityLogs);

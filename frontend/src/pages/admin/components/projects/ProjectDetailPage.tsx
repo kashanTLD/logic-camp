@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { api } from '../../../../shared/api';
 import { toast } from 'sonner';
 import UpsellsModal from './projectDetailPageComponents/UpsellsModal';
@@ -7,40 +7,25 @@ import AddUpsellModal from './projectDetailPageComponents/AddUpsellModal';
 import EditUpsellModal from './projectDetailPageComponents/EditUpsellModal';
 import RecurringsModal, { type ProjectRecurringEntry } from './projectDetailPageComponents/RecurringsModal';
 import EditRecurringModal from './projectDetailPageComponents/EditRecurringModal';
+import HeaderBar from './projectDetailPageComponents/HeaderBar';
+import OverviewCard from './projectDetailPageComponents/OverviewCard';
+import FinancialsCard from './projectDetailPageComponents/FinancialsCard';
+import ServicesCard from './projectDetailPageComponents/ServicesCard';
+import ProgressCard from './projectDetailPageComponents/ProgressCard';
+import DescriptionBlock from './projectDetailPageComponents/DescriptionBlock';
+import TasksTable from './projectDetailPageComponents/TasksTable';
+import QuickLinksModal from './modals/QuickLinksModal';
+import { updateProject } from '../../../../shared/api/projects';
+import AddTaskModal from './modals/AddTaskModal';
+import { type ProjectDetailPayload, type RecurringsListResponse, type UpsellResponse } from './projectDetailPageComponents/types';
 
-interface ProjectDetailPayload {
-  success?: boolean;
-  data?: {
-    project: any;
-    tasks: any[];
-    progress: number;
-  };
-}
-
-interface RecurringsListResponse { success?: boolean; data?: { recurrings: ProjectRecurringEntry[]; pagination?: any } }
-
-interface UpsellResponse {
-  success?: boolean;
-  data?: {
-    upsells: any[];
-  }
-}
-
-const formatDate = (iso: string | Date | undefined) => {
-  if (!iso) return '-';
-  const d = typeof iso === 'string' ? new Date(iso) : iso;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
+ 
 
 const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [project, setProject] = useState<any | null>(null);
-  const [tasks, setTasks] = useState<any[]>([]);
   const [progress, setProgress] = useState<number>(0);
 
   const [recurringOpen, setRecurringOpen] = useState(false);
@@ -52,6 +37,15 @@ const ProjectDetailPage: React.FC = () => {
   const [editRecurringDate, setEditRecurringDate] = useState<string>('');
   const [editRecurringAmount, setEditRecurringAmount] = useState<string>('');
   const [editRecurringMessage, setEditRecurringMessage] = useState<string>('');
+  
+  // Add Task modal
+  const [addTaskOpen, setAddTaskOpen] = useState(false);
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0);
+
+  // Quick Links modal
+  const [quickLinksOpen, setQuickLinksOpen] = useState(false);
+  const [quickLinksDraft, setQuickLinksDraft] = useState<Array<{ title: string; link: string }>>([]);
+  const [quickLinksSubmitting, setQuickLinksSubmitting] = useState(false);
 
   const [upsellsOpen, setUpsellsOpen] = useState(false);
   const [upsellsLoading, setUpsellsLoading] = useState(false);
@@ -93,7 +87,6 @@ const ProjectDetailPage: React.FC = () => {
         const payload = (res as any)?.data ?? res;
         const data = payload?.data ?? payload;
         setProject(data?.project || null);
-        setTasks(data?.tasks || []);
         setProgress(data?.progress || 0);
       } catch (e: any) {
         setError(e?.message || 'Failed to load project');
@@ -337,95 +330,76 @@ const ProjectDetailPage: React.FC = () => {
   return (
     <div className="p-4">
       <div className="bg-grey/80 rounded-lg border border-grey/50 overflow-hidden">
-        <div className="px-4 py-3 border-b border-grey/50 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-white text-xl font-semibold">{project.name}</h1>
-            <div className="text-white/60 text-sm">Customer: {customerName}</div>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={openUpsells} className="inline-flex items-center px-3 py-1.5 rounded-md border border-white/20 text-white/80 hover:text-white hover:border-white/40 transition-colors">Upsells</button>
-            <button onClick={openRecurring} className="inline-flex items-center px-3 py-1.5 rounded-md border border-white/20 text-white/80 hover:text-white hover:border-white/40 transition-colors">Recurrings</button>
-            <Link to="/admin/projects" className="inline-flex items-center px-3 py-1.5 rounded-md border border-white/20 text-white/80 hover:text-white hover:border-white/40 transition-colors">Back</Link>
-          </div>
-        </div>
+        <HeaderBar
+          projectName={project.name}
+          customerName={customerName}
+          onOpenUpsells={openUpsells}
+          onOpenRecurrings={openRecurring}
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4">
-          <div className="bg-black/20 rounded-md border border-white/10 p-4">
-            <div className="text-white font-medium mb-2">Overview</div>
-            <div className="text-white/80 text-sm space-y-1">
-              <div>Status: <span className="capitalize">{project.status}</span></div>
-              <div>Priority: <span className="capitalize">{project.priority}</span></div>
-              <div>Created: {formatDate(project.created_at)}</div>
-              <div>Updated: {formatDate(project.updated_at)}</div>
-            </div>
-          </div>
+          <OverviewCard
+            status={project.status}
+            priority={project.priority}
+            createdAt={project.created_at}
+            updatedAt={project.updated_at}
+          />
+          <FinancialsCard
+            totalAmount={project.total_amount}
+            salePrice={project.sale_price}
+            monthlyRecurringAmount={project.monthly_recurring_amount}
+            monthlyRecurringDate={project.monthly_recurring_date}
+          />
+          <ServicesCard services={services} />
+          <ProgressCard progress={progress} />
+        </div>
 
-          <div className="bg-black/20 rounded-md border border-white/10 p-4">
-            <div className="text-white font-medium mb-2">Financials</div>
-            <div className="text-white/80 text-sm space-y-1">
-              <div>Total Amount: {project.total_amount ?? '-'}</div>
-              <div>Sale Price: {project.sale_price ?? '-'}</div>
-              <div>Monthly Recurring Amount: {project.monthly_recurring_amount ?? '-'}</div>
-              <div>Monthly Recurring Date: {project.monthly_recurring_date ?? '-'}</div>
-            </div>
-          </div>
+        <DescriptionBlock description={project.description} />
 
-          <div className="bg-black/20 rounded-md border border-white/10 p-4">
-            <div className="text-white font-medium mb-2">Services</div>
-            <div className="flex flex-wrap gap-2">
-              {services.length === 0 && <span className="text-white/60 text-sm">-</span>}
-              {services.map((s: string, i: number) => (
-                <span key={`${s}-${i}`} className="text-xs px-2 py-1 rounded border border-white/10 text-white/80">{s}</span>
+        {Array.isArray((project as any)?.quicklinks) && (project as any).quicklinks.length > 0 && (
+          <div className="bg-white/5 border border-grey/50 overflow-hidden">
+            <div className="px-4 py-3 border-b border-grey/30 flex items-center justify-between">
+              <div className="text-white font-medium">Quick Links</div>
+              <button
+                type="button"
+                className="px-3 py-1.5 rounded border border-white/20 text-white/80 hover:text-white hover:border-white/40 text-sm"
+                onClick={() => {
+                  setQuickLinksDraft([...(project as any).quicklinks]);
+                  setQuickLinksOpen(true);
+                }}
+              >Edit</button>
+            </div>
+            <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+              {(project as any).quicklinks.map((ql: any, idx: number) => (
+                <a
+                  key={idx}
+                  href={ql.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center justify-between gap-2 px-3 py-2 rounded border border-white/20 hover:border-white/40 text-white/90 hover:text-white"
+                >
+                  <span className="truncate min-w-24">{ql.title}</span>
+                  <span className="text-aqua group-hover:underline truncate">{ql.link}</span>
+                </a>
               ))}
             </div>
           </div>
-
-          <div className="bg-black/20 rounded-md border border-white/10 p-4">
-            <div className="text-white font-medium mb-2">Progress</div>
-            <div className="h-2 w-full bg-white/10 rounded">
-              <div className="h-2 bg-aqua rounded" style={{ width: `${progress}%` }} />
-            </div>
-            <div className="text-white/70 text-sm mt-1">{progress}%</div>
-          </div>
-        </div>
-
-        {project.description && (
-          <div className="p-4">
-            <div className="text-white font-medium mb-2">Description</div>
-            <div className="text-white/80 text-sm whitespace-pre-wrap">{project.description}</div>
-          </div>
         )}
-
-        <div className="p-4">
-          <div className="text-white font-medium mb-2">Tasks</div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="text-left text-white/60 text-sm">
-                  <th className="px-4 py-2">Title</th>
-                  <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2">Assignee</th>
-                  <th className="px-4 py-2">Service</th>
-                  <th className="px-4 py-2">Created</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-grey/50">
-                {tasks.length === 0 && (
-                  <tr><td className="px-4 py-6 text-white/60" colSpan={5}>No tasks.</td></tr>
-                )}
-                {tasks.map((t: any) => (
-                  <tr key={t._id} className="hover:bg-white/5">
-                    <td className="px-4 py-2 text-white">{t.title}</td>
-                    <td className="px-4 py-2 text-white/80 capitalize">{t.status}</td>
-                    <td className="px-4 py-2 text-white/80">{t.tech_employee_id?.name || '-'}</td>
-                    <td className="px-4 py-2 text-white/80">{t.project_service_id?.service_id?.name || '-'}</td>
-                    <td className="px-4 py-2 text-white/60">{formatDate(t.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {!Array.isArray((project as any)?.quicklinks) || (project as any).quicklinks.length === 0 ? (
+          <div className="bg-grey/80 rounded-lg border border-grey/50 overflow-hidden">
+            <div className="px-4 py-3 border-b border-grey/50 flex items-center justify-between">
+              <div className="text-white font-medium">Quick Links</div>
+              <button
+                type="button"
+                className="px-3 py-1.5 rounded border border-white/20 text-white/80 hover:text-white hover:border-white/40 text-sm"
+                onClick={() => { setQuickLinksDraft([]); setQuickLinksOpen(true); }}
+              >Add</button>
+            </div>
+            <div className="p-4 text-white/70 text-sm">No quick links yet.</div>
           </div>
-        </div>
+        ) : null}
+
+        <TasksTable projectId={id as string} onAddTask={() => setAddTaskOpen(true)} refreshKey={tasksRefreshKey} />
       </div>
 
       <RecurringsModal
@@ -490,6 +464,33 @@ const ProjectDetailPage: React.FC = () => {
         onChangeAmount={setEditRecurringAmount}
         onChangeMessage={setEditRecurringMessage}
         onSubmit={submitEditRecurring}
+      />
+
+      <AddTaskModal
+        projectId={id as string}
+        open={addTaskOpen}
+        onClose={() => setAddTaskOpen(false)}
+        onCreated={() => setTasksRefreshKey((k) => k + 1)}
+      />
+
+      <QuickLinksModal
+        open={quickLinksOpen}
+        links={quickLinksDraft}
+        submitting={quickLinksSubmitting}
+        onClose={() => setQuickLinksOpen(false)}
+        onChange={(links: Array<{ title: string; link: string }>) => setQuickLinksDraft(links)}
+        onSubmit={async (e: React.FormEvent) => {
+          e.preventDefault();
+          if (!id) return;
+          try {
+            setQuickLinksSubmitting(true);
+            const updated = await updateProject(id as string, { quicklinks: quickLinksDraft });
+            setProject((p: any) => ({ ...(p || {}), ...(updated || {}) }));
+            setQuickLinksOpen(false);
+          } finally {
+            setQuickLinksSubmitting(false);
+          }
+        }}
       />
     </div>
   );

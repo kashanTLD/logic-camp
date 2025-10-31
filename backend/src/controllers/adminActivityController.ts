@@ -56,6 +56,19 @@ export const getActivityLogs = async (req: AuthRequest, res: Response): Promise<
   }
 };
 
+export const purgeAllActivityLogs = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const result = await ActivityLog.deleteMany({});
+    res.json({
+      success: true,
+      message: 'All activity logs deleted',
+      data: { deleted_count: result.deletedCount }
+    });
+  } catch (error: any) {
+    res.status(400).json({ success: false, message: error.message });
+  }
+};
+
 export const getActivityLogById = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const log = await ActivityLog.findById(req.params.id)

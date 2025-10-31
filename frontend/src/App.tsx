@@ -16,9 +16,15 @@ import AdminDashboard from './pages/admin/Admin';
 import ProjectsPage from './pages/admin/components/projects/ProjectsPage';
 import AddProjectPage from './pages/admin/components/projects/AddProjectPage';
 import ProjectDetailPage from './pages/admin/components/projects/ProjectDetailPage';
+import TaskDetailPage from './pages/admin/components/projects/TaskDetailPage';
 import ServicesPage from './pages/admin/components/services/ServicesPage';
 import CustomersPage from './pages/admin/components/customers/CustomersPage';
 import EmployeesPage from './pages/admin/components/employees/EmployeesPage';
+import BusinessDirectoriesPage from './pages/admin/components/businessDirectories/BusinessDirectoriesPage';
+import SalesPage from './pages/admin/components/sales/SalesPage';
+import UpsellsPage from './pages/admin/components/upsells/UpsellsPage';
+import RecurringsPage from './pages/admin/components/recurrings/RecurringsPage';
+import ActivityLogsPage from './pages/admin/components/activity/ActivityLogsPage';
 import Home from './Home';
 // import ManagerDashboard from './pages/manager/Dashboard';
 // import SalesDashboard from './pages/sales/Dashboard';
@@ -121,9 +127,15 @@ const App: React.FC = () => {
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/add-project" element={<AddProjectPage />} />
             <Route path="projects/:id" element={<ProjectDetailPage />} />
+            <Route path="projects/:projectId/tasks/:taskId" element={<TaskDetailPage />} />
             <Route path="services" element={<ServicesPage />} />
             <Route path="customers" element={<CustomersPage />} />
             <Route path="employees" element={<EmployeesPage />} />
+            <Route path="business-directories" element={<BusinessDirectoriesPage />} />
+            <Route path="sales" element={<SalesPage />} />
+            <Route path="upsells" element={<UpsellsPage />} />
+            <Route path="recurrings" element={<RecurringsPage />} />
+            <Route path="activity-logs" element={<ActivityLogsPage />} />
           </Route>
 
           {/* Default redirect */}

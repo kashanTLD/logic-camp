@@ -14,9 +14,12 @@ const AdminLayout: React.FC = () => {
     '/admin/employees': 'Employees',
     '/admin/business-directories': 'Business Directories',
     '/admin/sales': 'Sales',
+    '/admin/upsells': 'Upsells',
+    '/admin/recurrings': 'Recurrings',
     '/admin/customers': 'Customers',
     '/admin/stats': 'Stats',
     '/admin/chat': 'Chat',
+    '/admin/activity-logs': 'Activity Logs',
   };
 
   const title = pathTitleMap[location.pathname] || '';
@@ -28,9 +31,12 @@ const AdminLayout: React.FC = () => {
     { id: 'employee', label: 'Employees', icon: 'users', href: '/admin/employees', isActive: title === 'Employees' },
     { id: 'business-directories', label: 'Business Directories', icon: 'building', href: '/admin/business-directories', isActive: title === 'Business Directories' },
     { id: 'sales', label: 'Sales', icon: 'chart', href: '/admin/sales', isActive: title === 'Sales' },
+    { id: 'upsells', label: 'Upsells', icon: 'bar-chart-2', href: '/admin/upsells', isActive: title === 'Upsells' },
+    { id: 'recurrings', label: 'Recurrings', icon: 'repeat', href: '/admin/recurrings', isActive: title === 'Recurrings' },
     { id: 'customers', label: 'Customers', icon: 'user-check', href: '/admin/customers', isActive: title === 'Customers' },
     { id: 'stats', label: 'Stats', icon: 'bar-chart-2', href: '/admin/stats', isActive: title === 'Stats' },
     { id: 'chat', label: 'Chat', icon: 'message', href: '/admin/chat', isActive: title === 'Chat' },
+    { id: 'activity-logs', label: 'Activity Logs', icon: 'list', href: '/admin/activity-logs', isActive: title === 'Activity Logs' },
   ];
 
   const handleSidebarClick = (item: any) => {

@@ -6,7 +6,10 @@ import {
   deleteProjectService,
   getAllServices,
   getServiceStats,
-  searchServices
+  searchServices,
+  updateCatalogService,
+  toggleCatalogServiceActive,
+  deleteCatalogService
 } from '../../controllers/adminServiceController';
 import { authenticate, authorize } from '../../middleware/auth';
 
@@ -24,5 +27,8 @@ router.get('/project/:projectId', getProjectServices);
 router.post('/', createProjectService);
 router.put('/:id', updateProjectService);
 router.delete('/:id', deleteProjectService);
+router.put('/catalog/:serviceId', updateCatalogService);
+router.patch('/catalog/:serviceId/active', toggleCatalogServiceActive);
+router.delete('/catalog/:serviceId', deleteCatalogService);
 
 export default router;

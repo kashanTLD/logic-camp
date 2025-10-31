@@ -19,6 +19,7 @@ export interface IProject extends Document {
   monthly_recurring_amount?: number;
   monthly_recurring_date?: Date;
   end_date?: Date;
+  quicklinks?: { title: string; link: string }[];
   priority: 'low' | 'medium' | 'high' | 'critical';
   customer_reviews?: string;
   support_reviews?: string;
@@ -36,6 +37,33 @@ const ProjectSchema: Schema = new Schema({
     ref: 'Customer',
     required: [true, 'Customer ID is required'],
     index: true
+  },
+  quicklinks: {
+    type: [
+      new Schema({
+        title: {
+          type: String,
+          trim: true,
+          maxlength: [200, 'Quick link title cannot exceed 200 characters'],
+          required: [true, 'Quick link title is required']
+        },
+        link: {
+          type: String,
+          trim: true,
+          maxlength: [1000, 'Quick link cannot exceed 1000 characters'],
+          required: [true, 'Quick link URL is required'],
+          validate: {
+            validator: function(v: string) {
+              if (!v) return true;
+              return /^https?:\/\//i.test(v);
+            },
+            message: 'Quick link must be a valid URL starting with http or https'
+          }
+        }
+      }, { _id: false })
+    ],
+    required: false,
+    default: undefined
   },
   manager_id: {
     type: Schema.Types.ObjectId,
@@ -216,23 +244,7 @@ ProjectSchema.methods.calculateProgress = async function() {
 };
 
 ProjectSchema.methods.getProjectTeam = async function() {
-  const Task = mongoose.model('Task');
-  
-  const tasks = await Task.find({ project_id: this._id }).populate('tech_employee_id', 'name email role');
-  
-  const teamMembers = new Set();
-  
-  // Add project manager
-  teamMembers.add(this.user_id.toString());
-  
-  // Add tech employees from tasks
-  tasks.forEach(task => {
-    if (task.tech_employee_id) {
-      teamMembers.add(task.tech_employee_id._id.toString());
-    }
-  });
-  
-  return Array.from(teamMembers);
+  return [] as string[];
 };
 
 // Static methods
